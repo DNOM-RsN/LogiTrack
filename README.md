@@ -1,0 +1,54 @@
+# LogiTrack C++
+**Sistema Inteligente de Logística y Rutas**  
+*Universidad Tecnológica de Honduras (UTH) • Asignatura: Estructura de Datos*  
+*Catedrático: MSC Fausto Iscoa • Período: Tercer Parcial • Modalidad: 5 Integrantes*
+
+---
+
+## 🗺️ Diagrama de Flujo del Sistema (Consola Interactiva)
+
+<img width="2862" height="1702" alt="CPP drawio" src="https://github.com/user-attachments/assets/d6e8b3d3-e0f2-44e7-b819-33811e06149d" />
+
+---
+
+## 📌 Documentación y Plan de Trabajo
+
+El plan de trabajo completo, la distribución de módulos, la matriz de dependencias y la guía paso a paso están disponibles en:
+
+- 📄 **Plan de Proyecto en Markdown:** [PLAN_DE_PROYECTO.md](file:///c:/Users/Usuario/Documents/Github/LogiTrack/PLAN_DE_PROYECTO.md)
+- 🌐 **Dashboard Interactivo en HTML:** [plan_de_proyecto.html](file:///c:/Users/Usuario/Documents/Github/LogiTrack/plan_de_proyecto.html) *(Ábrelo con doble clic en tu navegador)*
+
+---
+
+## 👥 Equipo y Distribución de Roles (5 Integrantes)
+
+1. **Integrante 1 (Arquitectura, E/S & Login):** `Paquete.h`, `Login.h`, `main.cpp`, `data/*.csv`.
+2. **Integrante 2 (Módulo 1: Árboles - Inventario):** `ArbolInventario.h`, `ArbolInventario.cpp`.
+3. **Integrante 3 (Módulo 2: Grafos - Red y Rutas):** `GrafoRutas.h`, `GrafoRutas.cpp`, `data/red_ciudades.txt`.
+4. **Integrante 4 (Módulo 3: Historiales - Ordenación Masiva):** `Ordenamiento.h`, `Ordenamiento.cpp`.
+5. **Integrante 5 (Módulo 4: Clientes - Búsqueda & Hash):** `TablaHash.h`, `TablaHash.cpp`.
+
+---
+
+## 📁 Estructura del Repositorio
+
+```
+LogiTrack/
+├── data/              # Datasets de prueba (.csv / .txt) con 100, 1,000 y 10,000 registros
+├── include/           # Cabeceras (.h) con declaraciones y structs
+├── src/               # Implementaciones (.cpp) de cada módulo
+├── main.cpp           # Menú interactivo, integración y benchmark con <chrono>
+├── PLAN_DE_PROYECTO.md # Plan de trabajo detallado
+└── plan_de_proyecto.html # Dashboard web interactivo del proyecto
+```
+
+---
+
+## 🚀 Compilación y Ejecución
+
+Para compilar el proyecto en Visual Studio Code con `g++`:
+
+```bash
+g++ -std=c++17 -Wall -Wextra main.cpp src/*.cpp -Iinclude -o LogiTrack.exe
+./LogiTrack.exe
+```
