@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan de Proyecto: LogiTrack C++ | UTH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .tab-btn.active {
+      border-bottom: 2px solid #3b82f6;
+      color: #3b82f6;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 antialiased p-4 md:p-8 font-sans">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header Principal con Contexto UTH -->
+    <header class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-600 text-white">
+              UTH • Estructura de Datos
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-slate-700 text-slate-400">
+              Catedrático: MSC Fausto Iscoa
+            </span>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              5 Integrantes • Tercer Parcial
+            </span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Sistema Inteligente de Logística y Rutas (LogiTrack
+            C++)</h1>
+          <p class="text-slate-400 text-sm mt-1">
+            Plan Técnico y Arquitectura de Código Basada en los Contenidos de Clase y la Guía Oficial
+          </p>
+        </div>
+        <div class="flex items-center gap-3 bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs">
+          <div>
+            <div class="text-slate-400">Entorno:</div>
+            <div class="font-semibold">VS Code & C++</div>
+          </div>
+          <div class="w-px h-8 bg-slate-800"></div>
+          <div>
+            <div class="text-slate-400">Evaluación:</div>
+            <div class="font-semibold">Código + Defensa Oral</div>
+          </div>
+          <div class="w-px h-8 bg-slate-800"></div>
+          <div>
+            <div class="text-slate-400">Estrés:</div>
+            <div class="font-semibold text-emerald-400">10k Registros</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Navegación por Pestañas -->
+      <nav class="flex border-b border-slate-800 mt-6 overflow-x-auto text-sm gap-2">
+        <button onclick="switchTab('resumen')" id="btn-resumen"
+          class="tab-btn active px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Visión General
+        </button>
+        <button onclick="switchTab('roles')" id="btn-roles"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Equipo y Roles (5)
+        </button>
+        <button onclick="switchTab('modulos')" id="btn-modulos"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Módulos Técnicos
+        </button>
+        <button onclick="switchTab('pasos')" id="btn-pasos"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Guía Paso a Paso & Dependencias
+        </button>
+        <button onclick="switchTab('flujo')" id="btn-flujo"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Flujo & Arquitectura
+        </button>
+        <button onclick="switchTab('hitos')" id="btn-hitos"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Cronograma de Hitos
+        </button>
+        <button onclick="switchTab('rubrica')" id="btn-rubrica"
+          class="tab-btn px-4 py-2.5 text-slate-400 hover:text-slate-200 transition whitespace-nowrap">
+          Rúbrica & Evaluación
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: VISIÓN GENERAL -->
+    <section id="tab-resumen" class="tab-content active space-y-6">
+
+      <!-- Conexión Académica con Clase -->
+      <div class="bg-blue-950/20 border border-blue-500/30 rounded-xl p-5 space-y-2">
+        <div class="flex items-center gap-2">
+          <span class="text-blue-400 font-bold text-sm">🎓 Conexión Directa con el Código de Clase (UTH - Tercer
+            Parcial)</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          En los ejercicios de clase (<code class="text-indigo-400">tercerparcial/ArbolesBinarios.cpp</code> y <code
+            class="text-indigo-400">HolaMundo/ArbolesBinariosParte2.cpp</code>), el catedrático <strong>MSC Fausto
+            Iscoa</strong> enseñó la estructura base del Árbol Binario de Búsqueda (ABB) con nodos dinámicos, inserción
+          recursiva, búsqueda en $\mathcal{O}(\log n)$, recorridos DFS (Pre, In, Postorden) y liberación de memoria.
+          <strong>LogiTrack C++</strong> evoluciona directamente esa implementación: en lugar de almacenar enteros
+          simples, indexa entidades de tipo <code class="text-indigo-400">Paquete</code> por su código <code
+            class="text-indigo-400">ID_Seguimiento</code> y expande el sistema con Grafos, Ordenación Masiva y Hashing.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <div class="text-xs uppercase tracking-wider text-rose-400 font-semibold mb-1">Problema Central</div>
+          <h3 class="text-lg font-bold mb-2">Degradación O(n)</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Las estructuras lineales (vistas en el parcial 1 y 2) colapsan al manejar miles de paquetes en tránsito. El
+            proyecto migra la gestión a estructuras no lineales balanceadas para sostener alta concurrencia y consultas
+            en O(1) y O(log n).
+          </p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <div class="text-xs uppercase tracking-wider text-blue-400 font-semibold mb-1">Núcleo Algorítmico</div>
+          <h3 class="text-lg font-bold mb-2">4 Estructuras Clave</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Árboles Binarios de Búsqueda / AVL, Grafos Ponderados con Dijkstra y BFS, Ordenación Interna (Quick/Merge)
+            vs O(n²) con <code class="text-amber-400">&lt;chrono&gt;</code>, y Ordenamiento Externo por Mezcla ante
+            límites de RAM.
+          </p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl">
+          <div class="text-xs uppercase tracking-wider text-emerald-400 font-semibold mb-1">Gobernanza</div>
+          <h3 class="text-lg font-bold mb-2">100% Modular</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Prohibición estricta de código monolítico en <code class="text-indigo-400">main.cpp</code>. Estructuración
+            modular en <code class="text-indigo-400">include/*.h</code> y <code
+              class="text-indigo-400">src/*.cpp</code>, con control de versiones mediante Git y commits individuales
+            comprobables.
+          </p>
+        </div>
+      </div>
+
+      <!-- Métricas Clave -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-base font-bold mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          Resumen de Requisitos y Capacidades Técnicas
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-2xl font-black text-indigo-400">10,000</div>
+            <div class="text-xs text-slate-400 mt-1">Registros de Estrés</div>
+          </div>
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-2xl font-black text-emerald-400">O(1)</div>
+            <div class="text-xs text-slate-400 mt-1">Búsqueda Hash Clientes</div>
+          </div>
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-2xl font-black text-amber-400">O(n log n)</div>
+            <div class="text-xs text-slate-400 mt-1">QuickSort vs Burbuja</div>
+          </div>
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-2xl font-black text-purple-400">Dijkstra</div>
+            <div class="text-xs text-slate-400 mt-1">Rutas Mínimas en Red</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROLES Y EQUIPO -->
+    <section id="tab-roles" class="tab-content space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="mb-4">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-400">Distribución
+              Perfecta 1 a 1</span>
+            <span class="text-xs text-slate-400">Estructura Troncal de la Asignatura</span>
+          </div>
+          <h2 class="text-lg font-bold">Organización del Equipo de 5 Integrantes</h2>
+          <p class="text-xs text-slate-400">
+            La guía oficial define exactamente 5 responsabilidades troncales: <strong
+              class="text-slate-200">Arquitectura/Archivos, Árboles, Grafos, Ordenación y Búsqueda</strong>. Con 5
+            personas, cada integrante asume 1 módulo con su propio par de archivos (<code
+              class="text-xs text-indigo-400">.h / .cpp</code>), garantizando <strong>cero conflictos en Git</strong> y
+            una preparación sólida para la defensa oral.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Rol 1 -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400">INTEGRANTE 1</span>
+                <span class="text-[11px] text-slate-400">Líder & E/S</span>
+              </div>
+              <h4 class="font-bold text-sm">Arquitectura, Archivos & Menú Consola</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Estructura del repositorio, lectura y carga de CSV (100, 1k, 10k), structs base (<code
+                  class="text-xs">Paquete</code>, <code class="text-xs">Cliente</code>, <code
+                  class="text-xs">Ruta</code>) e interfaz de consola interactiva con Login (Empresa y Cliente).
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+              Archivos clave: <span class="font-mono text-xs text-slate-200">Paquete.h, Login.h, main.cpp</span>
+            </div>
+          </div>
+
+          <!-- Rol 2 -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">INTEGRANTE
+                  2</span>
+                <span class="text-[11px] text-slate-400">Módulo 1 (10%)</span>
+              </div>
+              <h4 class="font-bold text-sm">Especialista en Árboles (Inventario)</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Árbol Binario de Búsqueda (ABB) indexado por <code class="text-xs">ID_Seguimiento</code>, adaptando el
+                código de <code class="text-xs">tercerparcial/ArbolesBinarios.cpp</code> a objetos Paquete. Inserción
+                rápida, búsqueda por ID, baja de entregados y recorridos In/Pre/Post-orden.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+              Archivos clave: <span class="font-mono text-xs text-slate-200">ArbolInventario.h, .cpp</span>
+            </div>
+          </div>
+
+          <!-- Rol 3 -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">INTEGRANTE 3</span>
+                <span class="text-[11px] text-slate-400">Módulo 2 (10%)</span>
+              </div>
+              <h4 class="font-bold text-sm">Especialista en Grafos (Red y Rutas)</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Grafo ponderado de ciudades y aristas (distancias/costos). Recorridos BFS para ciudades en N saltos
+                usando <code class="text-xs">&lt;queue&gt;</code>, DFS para conectividad general, y algoritmo de
+                Dijkstra para ruta mínima.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+              Archivos clave: <span class="font-mono text-xs text-slate-200">GrafoRutas.h, GrafoRutas.cpp</span>
+            </div>
+          </div>
+
+          <!-- Rol 4 -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400">INTEGRANTE 4</span>
+                <span class="text-[11px] text-slate-400">Módulo 3 (10% + 15%)</span>
+              </div>
+              <h4 class="font-bold text-sm">Especialista en Ordenación Masiva</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Ordenación interna: QuickSort/MergeSort vs Burbuja/Inserción con análisis empírico <code
+                  class="text-xs">&lt;chrono&gt;</code> (10k datos). Ordenación externa: partición en runs y Mezcla
+                Directa/Natural ante límites de RAM.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+              Archivos clave: <span class="font-mono text-xs text-slate-200">Ordenamiento.h, Ordenamiento.cpp</span>
+            </div>
+          </div>
+
+          <!-- Rol 5 -->
+          <div
+            class="border border-slate-800 rounded-lg p-4 bg-slate-950 flex flex-col justify-between md:col-span-2 lg:col-span-1">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400">INTEGRANTE 5</span>
+                <span class="text-[11px] text-slate-400">Módulo 4 (5%)</span>
+              </div>
+              <h4 class="font-bold text-sm">Especialista en Búsqueda & Tabla Hash</h4>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Búsqueda Binaria sobre arreglos ordenados y Tabla Hash propia con función de dispersión matemática y
+                manejo de colisiones (encadenamiento) para consultas directas en O(1) de clientes por cédula o teléfono.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+              Archivos clave: <span class="font-mono text-xs text-slate-200">TablaHash.h, TablaHash.cpp</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tip de Coordinación Fácil -->
+        <div
+          class="mt-6 p-4 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs text-slate-300 flex items-start gap-3">
+          <span class="text-emerald-400 text-base">💡</span>
+          <div>
+            <strong class="text-emerald-400">¿Por qué esta distribución hace el trabajo fácil y sin conflictos?</strong>
+            <p class="mt-1 text-slate-400 leading-relaxed">
+              Cada integrante tiene asignado un único par de archivos independientes (<code
+                class="text-xs">Modulo.h</code> y <code class="text-xs">Modulo.cpp</code>). Ningún miembro edita los
+              archivos de otro. Las pruebas de <code class="text-xs">&lt;chrono&gt;</code> se incorporan de forma
+              natural en los módulos 3 y 4, y cada quien se enfoca en comprender su estructura a fondo para responder
+              con soltura en la defensa oral.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MÓDULOS TÉCNICOS -->
+    <section id="tab-modulos" class="tab-content space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Módulo 1 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Módulo 1</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-medium">10% de la
+              Nota</span>
+          </div>
+          <h3 class="text-base font-bold">Gestión de Inventario (ABB / AVL)</h3>
+          <p class="text-xs text-slate-400">
+            Evolución del código de <code class="text-indigo-400">tercerparcial/ArbolesBinarios.cpp</code> a registros
+            de paquetería.
+          </p>
+          <div class="bg-slate-950 border border-slate-800 rounded p-3 text-xs space-y-1.5 font-mono">
+            <div>• <strong class="text-slate-200">Indexación:</strong> ID_Seguimiento (alfanumérico)</div>
+            <div>• <strong class="text-slate-200">Inserción:</strong> O(log n) nuevos paquetes</div>
+            <div>• <strong class="text-slate-200">Búsqueda:</strong> O(log n) por ID</div>
+            <div>• <strong class="text-slate-200">Eliminación:</strong> Paquetes entregados (rebalanceo o reemplazo
+              inorden)</div>
+            <div>• <strong class="text-slate-200">Reportes:</strong> In-Orden (ascendente), Pre y Post</div>
+            <div>• <strong class="text-slate-200">Memoria:</strong> liberarArbol() recursivo</div>
+          </div>
+        </div>
+
+        <!-- Módulo 2 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Módulo 2</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 font-medium">10% de la Nota</span>
+          </div>
+          <h3 class="text-base font-bold">Red de Distribución y Rutas (Grafos)</h3>
+          <p class="text-xs text-slate-400">
+            Cálculo de rutas óptimas y verificación de conectividad entre centros logísticos.
+          </p>
+          <div class="bg-slate-950 border border-slate-800 rounded p-3 text-xs space-y-1.5 font-mono">
+            <div>• <strong class="text-slate-200">Modelo:</strong> Grafo ponderado (Lista de adyacencia)</div>
+            <div>• <strong class="text-slate-200">Carga:</strong> data/red_ciudades.txt con distancias en km</div>
+            <div>• <strong class="text-slate-200">BFS:</strong> Ciudades alcanzables en N saltos usando &lt;queue&gt;
+            </div>
+            <div>• <strong class="text-slate-200">DFS:</strong> Conectividad y cobertura de red</div>
+            <div>• <strong class="text-slate-200">Dijkstra:</strong> Ruta mínima centro-destino con
+              &lt;priority_queue&gt;</div>
+          </div>
+        </div>
+
+        <!-- Módulo 3 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Módulo 3</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-medium">10% + 15% de la
+              Nota</span>
+          </div>
+          <h3 class="text-base font-bold">Historiales Masivos (Ordenación)</h3>
+          <p class="text-xs text-slate-400">
+            Auditoría y cierre de facturación mensual sobre archivos .csv/.txt masivos.
+          </p>
+          <div class="bg-slate-950 border border-slate-800 rounded p-3 text-xs space-y-1.5 font-mono">
+            <div>• <strong class="text-slate-200">Interno Eficiente:</strong> QuickSort / MergeSort O(n log n)</div>
+            <div>• <strong class="text-slate-200">Interno Elemental:</strong> Burbuja / Inserción O(n²)</div>
+            <div>• <strong class="text-slate-200">Benchmark:</strong> Comparativa real de ms con &lt;chrono&gt; (10k)
+            </div>
+            <div>• <strong class="text-slate-200">Ordenamiento Externo:</strong> Mezcla Directa o Natural</div>
+            <div>• <strong class="text-slate-200">Simulación RAM:</strong> Partición en bloques (runs) temporales</div>
+          </div>
+        </div>
+
+        <!-- Módulo 4 -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 4</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 font-medium">5% de la Nota</span>
+          </div>
+          <h3 class="text-base font-bold">Consultas Rápidas (Búsqueda & Hash)</h3>
+          <p class="text-xs text-slate-400">
+            Atención al cliente en tiempo real para verificar estados y datos de remitentes.
+          </p>
+          <div class="bg-slate-950 border border-slate-800 rounded p-3 text-xs space-y-1.5 font-mono">
+            <div>• <strong class="text-slate-200">Búsqueda Binaria:</strong> Arreglos ordenados O(log n)</div>
+            <div>• <strong class="text-slate-200">Tabla Hash:</strong> Función de dispersión matemática propia</div>
+            <div>• <strong class="text-slate-200">Colisiones:</strong> Encadenamiento para O(1) promedio</div>
+            <div>• <strong class="text-slate-200">Rendimiento:</strong> Consulta en tiempo constante promedio</div>
+            <div>• <strong class="text-slate-200">Claves:</strong> Cédula / Identificación o teléfono</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB: GUÍA PASO A PASO POR ARCHIVO & DEPENDENCIAS -->
+    <section id="tab-pasos" class="tab-content space-y-6">
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-500/20 text-blue-400">Hoja de Ruta
+                Técnica</span>
+              <span class="text-xs text-slate-400">Instrucciones individuales y dependencias</span>
+            </div>
+            <h2 class="text-lg font-bold">Instrucciones Detalladas Paso a Paso por Archivo</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Para garantizar que nadie tenga dificultad ni conflictos en Git, cada integrante sigue estos pasos en sus
+              archivos asignados.
+            </p>
+          </div>
+          <div class="text-xs text-slate-400 bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+            Regla de oro: <strong class="text-emerald-400">Cada integrante sólo edita sus propios archivos</strong>
+          </div>
+        </div>
+
+        <!-- MAPA VISUAL DE DEPENDENCIAS Y RUTA CRÍTICA -->
+        <div class="p-5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-4 mb-6">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">⛓️</span>
+              <h3 class="text-sm font-bold text-amber-400">Matriz de Dependencias: ¿Quién bloquea a quién y qué va
+                primero?</h3>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono">Ruta Crítica del
+              Equipo</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <!-- Bloque 1 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2 relative">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-blue-400">PASO 1 (CRÍTICO)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-400 font-semibold">Día 1</span>
+              </div>
+              <div class="font-semibold text-white">Integrante 1: Paquete.h</div>
+              <p class="text-slate-400 leading-relaxed text-[11px]">
+                Define los <code class="text-indigo-400">struct Paquete</code> y <code
+                  class="text-indigo-400">Cliente</code>.
+              </p>
+              <div class="pt-2 border-t border-slate-800 text-[10px] text-amber-400">
+                🚨 <strong>BLOQUEA A TODOS:</strong> Nadie puede compilar su código hasta que este archivo exista en
+                <code class="text-indigo-400">include/</code>.
+              </div>
+            </div>
+
+            <!-- Bloque 2 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-400">PASO 2 (PARALELO)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-400 font-semibold">Hito 1
+                  & 2</span>
+              </div>
+              <div class="font-semibold text-white">Árboles y Grafos</div>
+              <p class="text-slate-400 leading-relaxed text-[11px]">
+                • Int 2 adapta el ABB de clase con <code class="text-indigo-400">envios_100.csv</code>.<br>
+                • Int 3 hace el Grafo con <code class="text-indigo-400">red_ciudades.txt</code>.
+              </p>
+              <div class="pt-2 border-t border-slate-800 text-[10px] text-emerald-400">
+                🟢 <strong>INDEPENDIENTES:</strong> Int 2 e Int 3 no se esperan entre sí; trabajan en paralelo.
+              </div>
+            </div>
+
+            <!-- Bloque 3 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-amber-400">PASO 3 (EN CADENA)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-400 font-semibold">Hito
+                  3</span>
+              </div>
+              <div class="font-semibold text-white">Ordenamiento y Búsqueda</div>
+              <p class="text-slate-400 leading-relaxed text-[11px]">
+                • Int 1 provee <code class="text-indigo-400">envios_10000.csv</code> a Int 4.<br>
+                • Int 4 programa <strong class="text-white">QuickSort</strong>.<br>
+                • Int 5 necesita datos ordenados para su <strong class="text-white">Búsqueda Binaria</strong>.
+              </p>
+              <div class="pt-2 border-t border-slate-800 text-[10px] text-amber-300">
+                ⚠️ <strong>DEPENDENCIA:</strong> Int 5 depende de que Int 4 ordene el arreglo antes de buscar.
+              </div>
+            </div>
+
+            <!-- Bloque 4 -->
+            <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-purple-400">PASO 4 (FINAL)</span>
+                <span
+                  class="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-400 font-semibold">Integración</span>
+              </div>
+              <div class="font-semibold text-white">Cierre en main.cpp</div>
+              <p class="text-slate-400 leading-relaxed text-[11px]">
+                Int 1 conecta los métodos de los 4 módulos a las opciones del menú de consola interactivo.
+              </p>
+              <div class="pt-2 border-t border-slate-800 text-[10px] text-purple-300">
+                🏁 <strong>INTEGRACIÓN:</strong> Int 1 sólo integra módulos que ya pasaron sus pruebas individuales.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+
+          <!-- Integrante 1 -->
+          <div class="border border-blue-500/30 rounded-xl p-5 bg-slate-950 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-blue-600 text-white">INTEGRANTE 1</span>
+                <h3 class="font-bold text-sm">Arquitectura, Archivos, Login y Orquestación</h3>
+              </div>
+              <span class="text-xs text-slate-400 font-mono">Paquete.h, Login.h, main.cpp, data/*.csv</span>
+            </div>
+
+            <!-- Fila de Dependencias Integrante 1 -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div>
+                <span class="text-slate-400">📥 Requiere de otros:</span>
+                <span class="font-semibold text-emerald-400 block">¡Ninguno! Arranca el Día 1</span>
+              </div>
+              <div>
+                <span class="text-slate-400">📤 Entrega vital a:</span>
+                <span class="font-semibold text-blue-400 block">Int 2, 3, 4 y 5 (Paquete.h y CSVs)</span>
+              </div>
+              <div>
+                <span class="text-slate-400">⚠️ Bloqueo crítico:</span>
+                <span class="font-semibold text-rose-400 block">Si no entrega Paquete.h, nadie avanza</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <!-- Archivo 1: Paquete.h -->
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                <div class="font-bold text-blue-400 flex items-center justify-between">
+                  <span>1. include/Paquete.h & src/Paquete.cpp</span>
+                  <span class="text-[10px] bg-blue-500/10 text-blue-300 px-1.5 py-0.5 rounded">Prioridad 1</span>
+                </div>
+                <p class="text-slate-400">Base compartida para que todos los módulos tengan los mismos datos:</p>
+                <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                  <li><strong class="text-white">Paso 1.1:</strong> Definir struct <code
+                      class="text-indigo-400">Cliente</code> (cédula/teléfono, nombre, dirección, ciudad).</li>
+                  <li><strong class="text-white">Paso 1.2:</strong> Definir struct <code
+                      class="text-indigo-400">Paquete</code> (ID_Seguimiento, peso, contenido, prioridad, fecha, estado,
+                    cliente remitente/receptor, ciudades origen/destino, operador).</li>
+                  <li><strong class="text-white">Paso 1.3:</strong> En <code class="text-indigo-400">Paquete.cpp</code>,
+                    crear función <code class="text-indigo-400">mostrarInfoPaquete()</code> y generador de códigos de
+                    rastreo.</li>
+                </ul>
+              </div>
+
+              <!-- Archivo 2: Datasets -->
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                <div class="font-bold text-blue-400 flex items-center justify-between">
+                  <span>2. data/ (*.csv) & Parseador E/S</span>
+                  <span class="text-[10px] bg-blue-500/10 text-blue-300 px-1.5 py-0.5 rounded">Prioridad 1</span>
+                </div>
+                <p class="text-slate-400">Archivos para simular el inventario real y pruebas de estrés:</p>
+                <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                  <li><strong class="text-white">Paso 2.1:</strong> Crear <code
+                      class="text-indigo-400">data/envios_100.csv</code>, <code
+                      class="text-indigo-400">envios_1000.csv</code> y <code
+                      class="text-indigo-400">envios_10000.csv</code>.</li>
+                  <li><strong class="text-white">Paso 2.2:</strong> Programar función <code
+                      class="text-indigo-400">cargarDesdeCSV()</code> con <code class="text-indigo-400">ifstream</code>
+                    y <code class="text-indigo-400">stringstream</code>.</li>
+                  <li><strong class="text-white">Paso 2.3:</strong> Programar guardado persistente al cerrar sesión para
+                    conservar los cambios en disco.</li>
+                </ul>
+              </div>
+
+              <!-- Archivo 3: Login.h -->
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                <div class="font-bold text-blue-400 flex items-center justify-between">
+                  <span>3. include/Login.h & src/Login.cpp</span>
+                  <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">Hito 1 & Final</span>
+                </div>
+                <p class="text-slate-400">Flujo visual del diagrama de consola interactiva:</p>
+                <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                  <li><strong class="text-white">Paso 3.1:</strong> Menú de selección inicial: Perfil 1 (Empresa) vs
+                    Perfil 2 (Cliente).</li>
+                  <li><strong class="text-white">Paso 3.2:</strong> Programar el submenú de Empresa (insertar, buscar,
+                    bajas de entregados, reportes temporales).</li>
+                  <li><strong class="text-white">Paso 3.3:</strong> Programar submenú Cliente (consultar estado, ver
+                    rutas cortas con Dijkstra y encomiendas).</li>
+                </ul>
+              </div>
+
+              <!-- Archivo 4: main.cpp -->
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
+                <div class="font-bold text-blue-400 flex items-center justify-between">
+                  <span>4. main.cpp (Integración General)</span>
+                  <span class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded">Progresivo</span>
+                </div>
+                <p class="text-slate-400">Punto de entrada que coordina los módulos de los demás:</p>
+                <ul class="space-y-1.5 text-slate-300 list-disc list-inside">
+                  <li><strong class="text-white">Paso 4.1:</strong> Limpiar `main.cpp`, quitar `import <iostream>` e
+                      incluir `#include <iostream>`.</li>
+                  <li><strong class="text-white">Paso 4.2:</strong> Incluir las cabeceras `.h` de cada compañero
+                    conforme vayan terminando.</li>
+                  <li><strong class="text-white">Paso 4.3:</strong> Instanciar árbol, grafo y tabla hash, cargar CSV y
+                    llamar al bucle principal de login.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrante 2 -->
+          <div class="border border-emerald-500/30 rounded-xl p-5 bg-slate-950 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-emerald-600 text-white">INTEGRANTE 2</span>
+                <h3 class="font-bold text-sm">Módulo 1: Inventario y Catálogo (Árboles ABB / AVL)</h3>
+              </div>
+              <span class="text-xs text-emerald-400 font-mono">ArbolInventario.h & ArbolInventario.cpp</span>
+            </div>
+
+            <!-- Fila de Dependencias Integrante 2 -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div>
+                <span class="text-slate-400">📥 Requiere de otros:</span>
+                <span class="font-semibold text-blue-400 block">Int 1: Paquete.h y envios_100.csv</span>
+              </div>
+              <div>
+                <span class="text-slate-400">📤 Entrega vital a:</span>
+                <span class="font-semibold text-emerald-400 block">Int 1 (Métodos para menú Empresa)</span>
+              </div>
+              <div>
+                <span class="text-slate-400">⚡ Estado de inicio:</span>
+                <span class="font-semibold text-amber-400 block">Espera a que Int 1 cree Paquete.h</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-emerald-400">Paso 1: Nodo con Objeto Paquete</div>
+                <p class="text-slate-400">
+                  Adaptar <code class="text-indigo-400">struct Nodo</code> visto en clase sustituyendo <code
+                    class="text-indigo-400">int dato</code> por <code class="text-indigo-400">Paquete paquete</code>,
+                  manteniendo punteros <code class="text-indigo-400">izquierda</code> y <code
+                    class="text-indigo-400">derecha</code>.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-emerald-400">Paso 2: Inserción y Búsqueda</div>
+                <p class="text-slate-400">
+                  Implementar <code class="text-indigo-400">insertar(raiz, paquete)</code> comparando alfanuméricamente
+                  <code class="text-indigo-400">ID_Seguimiento</code> en O(log n), y <code
+                    class="text-indigo-400">buscar(raiz, id)</code> que retorne puntero al nodo.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-emerald-400">Paso 3: Bajas, Recorridos y Memoria</div>
+                <p class="text-slate-400">
+                  Implementar baja de entregados (casos: hoja, 1 hijo y 2 hijos con reemplazo por sucesor inorden).
+                  Programar los recorridos In-Orden, Pre y Post, y la función <code
+                    class="text-indigo-400">liberarArbol()</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrante 3 -->
+          <div class="border border-purple-500/30 rounded-xl p-5 bg-slate-950 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-purple-600 text-white">INTEGRANTE 3</span>
+                <h3 class="font-bold text-sm">Módulo 2: Red de Distribución y Rutas (Grafos)</h3>
+              </div>
+              <span class="text-xs text-purple-400 font-mono">GrafoRutas.h, GrafoRutas.cpp, data/red_ciudades.txt</span>
+            </div>
+
+            <!-- Fila de Dependencias Integrante 3 -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div>
+                <span class="text-slate-400">📥 Requiere de otros:</span>
+                <span class="font-semibold text-blue-400 block">Int 1: Paquete.h (datos de rutas)</span>
+              </div>
+              <div>
+                <span class="text-slate-400">📤 Entrega vital a:</span>
+                <span class="font-semibold text-purple-400 block">Int 1: Dijkstra para menú Cliente</span>
+              </div>
+              <div>
+                <span class="text-slate-400">⚡ Estado de inicio:</span>
+                <span class="font-semibold text-emerald-400 block">¡Crea red_ciudades.txt en paralelo!</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-purple-400">Paso 1: Grafo y Archivo</div>
+                <p class="text-slate-400">
+                  Crear <code class="text-indigo-400">data/red_ciudades.txt</code> con ciudades y distancias en km.
+                  Modelar el grafo mediante Lista de Adyacencia (vector de listas de aristas con peso).
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-purple-400">Paso 2: Recorridos BFS y DFS</div>
+                <p class="text-slate-400">
+                  Programar <code class="text-indigo-400">BFS</code> usando una cola (<code
+                    class="text-indigo-400">queue</code>) para hallar ciudades alcanzables en N saltos. Programar <code
+                    class="text-indigo-400">DFS</code> para verificar conectividad integral.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-purple-400">Paso 3: Dijkstra (Ruta Óptima)</div>
+                <p class="text-slate-400">
+                  Implementar el algoritmo de <strong class="text-white">Dijkstra</strong> con cola de prioridad (<code
+                    class="text-indigo-400">priority_queue</code>) para calcular la ruta más corta y económica entre
+                  centro y destino.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrante 4 -->
+          <div class="border border-amber-500/30 rounded-xl p-5 bg-slate-950 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-amber-600 text-white">INTEGRANTE 4</span>
+                <h3 class="font-bold text-sm">Módulo 3: Historiales Masivos (Ordenación Interna & Externa)</h3>
+              </div>
+              <span class="text-xs text-amber-400 font-mono">Ordenamiento.h & Ordenamiento.cpp</span>
+            </div>
+
+            <!-- Fila de Dependencias Integrante 4 -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div>
+                <span class="text-slate-400">📥 Requiere de otros:</span>
+                <span class="font-semibold text-blue-400 block">Int 1: Paquete.h y envios_10000.csv</span>
+              </div>
+              <div>
+                <span class="text-slate-400">📤 Entrega vital a:</span>
+                <span class="font-semibold text-amber-400 block">Int 5: Arreglo ordenado para Binaria</span>
+              </div>
+              <div>
+                <span class="text-slate-400">⚡ Estado de inicio:</span>
+                <span class="font-semibold text-amber-300 block">Espera dataset de 10k de Int 1</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-amber-400">Paso 1: Algoritmos Internos</div>
+                <p class="text-slate-400">
+                  Programar <strong class="text-white">QuickSort</strong> o MergeSort O(n log n) y <strong
+                    class="text-white">Burbuja</strong> o Inserción O(n²), ordenando paquetes por peso, prioridad o
+                  fecha.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-amber-400">Paso 2: Benchmark con &lt;chrono&gt;</div>
+                <p class="text-slate-400">
+                  Crear función de medición que ejecute ambos algoritmos sobre 100, 1k y <strong
+                    class="text-white">10,000 registros</strong>, mostrando en pantalla la tabla comparativa en
+                  microsegundos (15% rúbrica).
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-amber-400">Paso 3: Mezcla Externa (Runs)</div>
+                <p class="text-slate-400">
+                  Simular un límite de memoria RAM (ej. 500 registros). Partir un archivo grande en bloques ordenados
+                  temporales (<code class="text-indigo-400">run1.tmp</code>, <code
+                    class="text-indigo-400">run2.tmp</code>) y fusionarlos con Mezcla Directa.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Integrante 5 -->
+          <div class="border border-cyan-500/30 rounded-xl p-5 bg-slate-950 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded text-xs font-bold bg-cyan-600 text-white">INTEGRANTE 5</span>
+                <h3 class="font-bold text-sm">Módulo 4: Clientes y Consultas Rápidas (Búsqueda & Hash)</h3>
+              </div>
+              <span class="text-xs text-cyan-400 font-mono">TablaHash.h & TablaHash.cpp</span>
+            </div>
+
+            <!-- Fila de Dependencias Integrante 5 -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div>
+                <span class="text-slate-400">📥 Requiere de otros:</span>
+                <span class="font-semibold text-blue-400 block">Int 1: Paquete.h | Int 4: Datos ordenados</span>
+              </div>
+              <div>
+                <span class="text-slate-400">📤 Entrega vital a:</span>
+                <span class="font-semibold text-cyan-400 block">Int 1: Búsqueda O(1) para menú rápido</span>
+              </div>
+              <div>
+                <span class="text-slate-400">⚡ Estado de inicio:</span>
+                <span class="font-semibold text-cyan-300 block">Avanza Tabla Hash; espera a Int 4 para Binaria</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-cyan-400">Paso 1: Función Hash Propia</div>
+                <p class="text-slate-400">
+                  Diseñar función matemática de dispersión (método de multiplicación o polinomial) que transforme la
+                  cédula o teléfono en un índice dentro de un arreglo de tamaño primo.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-cyan-400">Paso 2: Resolución de Colisiones</div>
+                <p class="text-slate-400">
+                  Implementar resolución por <strong class="text-white">Encadenamiento</strong> (lista enlazada en cada
+                  casilla) para garantizar consultas de clientes en tiempo constante promedio <strong
+                    class="text-white">O(1)</strong>.
+                </p>
+              </div>
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="font-bold text-cyan-400">Paso 3: Búsqueda Binaria & Memoria</div>
+                <p class="text-slate-400">
+                  Programar Búsqueda Binaria O(log n) sobre el arreglo ordenado de clientes. Asegurar la liberación de
+                  memoria dinámica de todas las listas en el destructor de la tabla hash.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FLUJO & ARQUITECTURA -->
+    <section id="tab-flujo" class="tab-content space-y-6">
+
+      <!-- Flujo del Diagrama -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-base font-bold mb-2">Flujo del Sistema en Consola (Diagrama de Usuario)</h3>
+        <p class="text-xs text-slate-400 mb-6">
+          Navegación interactiva implementada según el diagrama de estados proporcionado.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Subflujo Empresa -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+              <h4 class="font-bold text-sm">Perfil Empresa / Operador</h4>
+            </div>
+            <ul class="text-xs space-y-3 text-slate-400">
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">1. Inserción de Paquetes:</span>
+                <span>Código paquete/caja maestra, cliente remitente, destino, cliente receptor y ruta asignada.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">2. Búsqueda por ID:</span>
+                <span>Verificación de existencia, datos del paquete, estados del envío y operador logístico.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">3. Gestión de Rutas:</span>
+                <span>Conexión de destinos y operador asignado a cada tramo de carretera.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">4. Baja de Entregas:</span>
+                <span>Listado de cajas de más reciente a más antiguo, selección y eliminación en el árbol.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">5. Reportes & Recorridos:</span>
+                <span>Filtro temporal (día, semana actual/pasada, mes, personalizado) mediante recorridos
+                  In/Pre/Post-orden.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Subflujo Cliente -->
+          <div class="border border-slate-800 rounded-lg p-4 bg-slate-950">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <h4 class="font-bold text-sm">Perfil Cliente / Usuario Final</h4>
+            </div>
+            <ul class="text-xs space-y-3 text-slate-400">
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">1. Consulta de Estado:</span>
+                <span>Ruta actual, central de distribución, cliente destino y estado de entrega.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">2. Rutas Cortas (Dijkstra):</span>
+                <span>Visualización del camino mínimo desde el centro logístico más cercano hasta el más lejano.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">3. Generar Encomiendas:</span>
+                <span>Solicitud de envío con generación automática de código de seguimiento y registro en el
+                  sistema.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="font-bold text-slate-200">4. Salida Segura:</span>
+                <span>Cierre de sesión persistiendo los datos actualizados a disco.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arquitectura de Carpetas -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-base font-bold mb-2">Estructura Modular Mandatoria de Archivos</h3>
+        <p class="text-xs text-slate-400 mb-4">
+          Esquema de código en C++ para evitar conflictos en Git y cumplir los lineamientos del profesor:
+        </p>
+
+        <div
+          class="bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs leading-relaxed overflow-x-auto">
+          <span class="text-blue-400 font-bold">LogiTrack/</span>
+          ├── <span class="text-amber-400 font-bold">data/</span> <span class="text-slate-400"># Archivos de entrada
+            (.csv / .txt) con 100, 1,000 y 10,000 registros</span>
+          │ ├── envios_100.csv
+          │ ├── envios_1000.csv
+          │ ├── envios_10000.csv
+          │ └── red_ciudades.txt
+          ├── <span class="text-emerald-400 font-bold">include/</span> <span class="text-slate-400"># Archivos de
+            cabecera (.h) con declaraciones</span>
+          │ ├── Paquete.h <span class="text-slate-400"># Estructuras base (Paquete, Cliente, Ruta)</span>
+          │ ├── ArbolInventario.h <span class="text-slate-400"># Definición de nodos y operaciones del ABB / AVL</span>
+          │ ├── GrafoRutas.h <span class="text-slate-400"># Representación del grafo, BFS, DFS y Dijkstra</span>
+          │ ├── Ordenamiento.h <span class="text-slate-400"># QuickSort/MergeSort, Burbuja/Inserción y Mezcla
+            Externa</span>
+          │ ├── TablaHash.h <span class="text-slate-400"># Tabla Hash y Búsqueda Binaria</span>
+          │ └── Login.h <span class="text-slate-400"># Gestión de menús y perfiles</span>
+          ├── <span class="text-purple-400 font-bold">src/</span> <span class="text-slate-400"># Implementaciones (.cpp)
+            de cada módulo</span>
+          │ ├── Paquete.cpp
+          │ ├── ArbolInventario.cpp
+          │ ├── GrafoRutas.cpp
+          │ ├── Ordenamiento.cpp
+          │ ├── TablaHash.cpp
+          │ └── Login.cpp
+          └── <span class="text-rose-400 font-bold">main.cpp</span> <span class="text-slate-400"># Menú interactivo,
+            integración y pruebas de rendimiento (&lt;chrono&gt;)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CRONOGRAMA DE HITOS -->
+    <section id="tab-hitos" class="tab-content space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-base font-bold mb-4">Cronograma de Avances e Hitos de Control</h3>
+
+        <div class="relative border-l-2 border-slate-800 ml-4 pl-6 space-y-8">
+
+          <!-- Hito 1 -->
+          <div class="relative">
+            <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-blue-500 ring-4 ring-slate-950"></span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400">HITO 1</span>
+              <span class="text-xs text-slate-400">Semana Actual (Tema: Árboles)</span>
+            </div>
+            <h4 class="text-sm font-bold mt-1">Estructura Modular y Módulo 1 (Árboles)</h4>
+            <p class="text-xs text-slate-400 mt-1">
+              • Configuración de directorios <code class="text-xs">include/</code>, <code class="text-xs">src/</code> y
+              <code class="text-xs">data/</code>.<br>
+              • Carga de archivos .csv de prueba (100 registros).<br>
+              • Operaciones completas del ABB adaptado de clase (inserción por ID, búsqueda, baja física y recorridos
+              In/Pre/Post).
+            </p>
+          </div>
+
+          <!-- Hito 2 -->
+          <div class="relative">
+            <span
+              class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-purple-500 ring-4 ring-slate-950"></span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">HITO 2</span>
+              <span class="text-xs text-slate-400">1 semana antes de ver Grafos</span>
+            </div>
+            <h4 class="text-sm font-bold mt-1">Red Geográfica y Estructura del Grafo</h4>
+            <p class="text-xs text-slate-400 mt-1">
+              • Archivo de nodos y aristas (<code class="text-xs">data/red_ciudades.txt</code> con
+              distancias/costos).<br>
+              • Modelado del Grafo Ponderado mediante Lista de Adyacencia dinámica.<br>
+              • Implementación de BFS (usando <code class="text-xs">&lt;queue&gt;</code>), DFS y algoritmo de Dijkstra.
+            </p>
+          </div>
+
+          <!-- Hito 3 -->
+          <div class="relative">
+            <span
+              class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-slate-950"></span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400">HITO 3</span>
+              <span class="text-xs text-slate-400">Durante Ordenación y Búsqueda</span>
+            </div>
+            <h4 class="text-sm font-bold mt-1">Integración de Módulos 3 y 4 con &lt;chrono&gt;</h4>
+            <p class="text-xs text-slate-400 mt-1">
+              • Comparación empírica real de tiempos con 10,000 registros entre O(n²) y O(n log n).<br>
+              • Mezcla Externa (runs en disco) para archivos mayores que el límite de memoria RAM.<br>
+              • Tabla Hash con dispersión propia y resolución de colisiones funcionando en O(1).
+            </p>
+          </div>
+
+          <!-- Final -->
+          <div class="relative">
+            <span
+              class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-slate-950"></span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">ENTREGA
+                FINAL</span>
+              <span class="text-xs text-slate-400">Cierre de Curso</span>
+            </div>
+            <h4 class="text-sm font-bold mt-1">Sistema Integrado, Documentación y Defensa Oral</h4>
+            <p class="text-xs text-slate-400 mt-1">
+              • Sistema integral funcionando en consola con menús interactivos.<br>
+              • Código fuente documentado y libre de memory leaks.<br>
+              • Sustentación individual ante el profesor y resolución de casos de prueba en vivo.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RÚBRICA & EVALUACIÓN -->
+    <section id="tab-rubrica" class="tab-content space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div>
+            <h3 class="text-base font-bold">Rúbrica Oficial de Evaluación (100%)</h3>
+            <p class="text-xs text-slate-400">Defensa de 15 a 20 minutos dividida en 3 etapas estrictas.</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400">Duración Defensa:</span>
+            <span class="text-xs font-bold font-mono ml-1 text-emerald-400">15 - 20 min</span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+
+          <!-- Criterio 1 -->
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="font-bold">Implementación de Estructuras y Algoritmos</span>
+              <span class="font-bold text-emerald-400">35%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-full rounded-full" style="width: 35%"></div>
+            </div>
+            <p class="text-xs text-slate-400">
+              Funcionamiento correcto y completo: Árboles (10%), Grafos (10%), Ordenación Interna/Externa (10%) y
+              Métodos de Búsqueda (5%).
+            </p>
+          </div>
+
+          <!-- Criterio 2 -->
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="font-bold">Defensa Individual del Código Fuente</span>
+              <span class="font-bold text-blue-400">25%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div class="bg-blue-500 h-full rounded-full" style="width: 25%"></div>
+            </div>
+            <p class="text-xs text-slate-400">
+              Ronda de preguntas aleatorias (5-8 min). Cada estudiante debe ser capaz de explicar cualquier línea de
+              código del sistema, incluso de módulos hechos por compañeros.
+            </p>
+          </div>
+
+          <!-- Criterio 3 -->
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="font-bold">Análisis Empírico de Rendimiento</span>
+              <span class="font-bold text-amber-400">15%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div class="bg-amber-500 h-full rounded-full" style="width: 15%"></div>
+            </div>
+            <p class="text-xs text-slate-400">
+              Medición real con <code class="text-xs">&lt;chrono&gt;</code> comparando empíricamente la brecha entre
+              O(n²) vs O(n log n) con lotes de 100, 1k y 10k registros.
+            </p>
+          </div>
+
+          <!-- Criterio 4 -->
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="font-bold">Demostración en Vivo y Dominio Técnico</span>
+              <span class="font-bold text-purple-400">15%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div class="bg-purple-500 h-full rounded-full" style="width: 15%"></div>
+            </div>
+            <p class="text-xs text-slate-400">
+              Ejecución fluida en vivo (7 min) en Visual Studio Code realizando operaciones solicitadas en tiempo real
+              por el docente sin fallos.
+            </p>
+          </div>
+
+          <!-- Criterio 5 -->
+          <div class="p-4 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <span class="font-bold">Arquitectura y Gestión de Memoria</span>
+              <span class="font-bold text-cyan-400">10%</span>
+            </div>
+            <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div class="bg-cyan-500 h-full rounded-full" style="width: 10%"></div>
+            </div>
+            <p class="text-xs text-slate-400">
+              Modularización correcta (.h y .cpp), uso adecuado de punteros, memoria dinámica sin fugas críticas y
+              estabilidad en ejecución.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 py-4">
+      LogiTrack C++ • Universidad Tecnológica de Honduras (UTH) • Catedrático: MSC Fausto Iscoa
+    </footer>
+
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      const targetContent = document.getElementById('tab-' + tabId);
+      const targetBtn = document.getElementById('btn-' + tabId);
+      if (targetContent) targetContent.classList.add('active');
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+  </script>
+</body>
+
+</html>
