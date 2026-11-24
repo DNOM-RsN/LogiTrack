@@ -4,7 +4,6 @@
 *Catedrático: MSC Fausto Iscoa • Período: Tercer Parcial • Modalidad: 5 Integrantes*
 
 ---
-
 ## 📌 Documentación y Plan de Trabajo
 
 El plan de trabajo completo, la distribución de módulos, la matriz de dependencias y la guía paso a paso están disponibles en:
