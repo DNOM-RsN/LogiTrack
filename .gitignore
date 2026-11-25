@@ -1,0 +1,11 @@
+# Binarios y compilados
+*.exe
+*.o
+*.obj
+*.out
+
+# VS Code historial local / temporales
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/c_cpp_properties.json

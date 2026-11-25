@@ -50,7 +50,7 @@ struct Paquete {
   string id_seguimiento; // Código único de paquete
   double peso;           // Peso en kg
   string contenido;      // Qué incluye el paquete
-  //  int prioridad;             // 1: Alta, 2: Media, 3: Baja
+  int prioridad;         // 1: Alta, 2: Media, 3: Baja
   string fecha_envio;   // Formato: AAAA-MM-DD
   EstadoPaquete estado; // REGISTRADO, EN_TRANSITO, ENTREGADO
   Cliente remitente;    // Datos del cliente remitente
