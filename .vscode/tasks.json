@@ -1,0 +1,35 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: Compilar Proyecto LogiTrack",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-std=c++17",
+                "-Wall",
+                "-g",
+                "${workspaceFolder}/main.cpp",
+                "${workspaceFolder}/src/login.cpp",
+                "${workspaceFolder}/src/Usuarios.cpp",
+                "${workspaceFolder}/src/Paquete.cpp",
+                "${workspaceFolder}/src/Operadores.cpp",
+                "-I${workspaceFolder}/include",
+                "-o",
+                "${workspaceFolder}/LogiTrack.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Compila todos los módulos modulares de LogiTrack con g++"
+        }
+    ],
+    "version": "2.0.0"
+}
