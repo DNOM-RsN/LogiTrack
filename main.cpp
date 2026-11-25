@@ -1,8 +1,8 @@
-import <iostream>
-#include "login.h"
+#include "include/Login.h"
+#include <iostream>
 
-int main(int argc, char const *argv[])
-{
-    login();
-    return 0;
+
+int main() {
+  mostrarPantallaLogin();
+  return 0;
 }
