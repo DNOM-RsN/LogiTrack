@@ -1,8 +1,6 @@
-#include "include/Login.h"
-#include <iostream>
-
+#include "include/Menu.h"
 
 int main() {
-  mostrarPantallaLogin();
-  return 0;
+    mostrarMenuPrincipal();
+    return 0;
 }
