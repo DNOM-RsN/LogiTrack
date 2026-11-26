@@ -1,6 +1,7 @@
 #include "../include/Menu.h"
 #include "../include/Login.h"
 #include "../include/Registro.h"
+#include "../include/inventario.h"
 #include <iostream>
 
 using namespace std;
@@ -77,6 +78,7 @@ void menuAdmin(Usuario* user) {
         cout << " 4. Eliminacion de Paquetes Entregados\n";
         cout << " 5. Generacion de Reportes y Recorridos (In-Orden)\n";
         cout << " 6. Crear / Registrar Nuevo Usuario\n";
+        cout << " 7. mostrar inventario\n";
         cout << " 0. Cerrar Sesion\n";
         cout << "------------------------------------------------------\n";
         cout << " Seleccione una opcion: ";
@@ -92,6 +94,9 @@ void menuAdmin(Usuario* user) {
                 break;
             case 6:
                 pantallaRegistrarUsuario();
+                break;
+                case 7:
+                mostrarInorden();
                 break;
             case 0:
                 cout << "\n Cerrando sesion de Administrador...\n";

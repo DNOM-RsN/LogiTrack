@@ -1,3 +1,4 @@
 admin,admin,Administrador Principal,ADMIN,
 carlos,1234,Carlos Lopez (Conductor),OPERADOR,OP-101
 mario,1234,Mario Gomez (Conductor),OPERADOR,OP-102
+prueba,prueba,prueba,ADMIN,
