@@ -1,5 +1,5 @@
 #pragma once
+#include "Paquete.h"
 
-
-// Pantalla y lógica para registrar nuevos usuarios en el sistema (Admin u Operador)
+// Gestión del Inventario de Paquetes mediante Árbol Binario (ABB)
 void mostrarInorden();

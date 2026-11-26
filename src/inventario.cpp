@@ -1,3 +1,4 @@
+#include "../include/inventario.h"
 #include "../include/Paquete.h"
 
 #include <iostream>
@@ -5,14 +6,15 @@
 
 using namespace std;
 
-
-
 // 4. Nodo del Árbol Binario
 struct Nodo {
     Paquete dato;
     Nodo* izquierda;
     Nodo* derecha;
 };
+
+// Raíz global del árbol de inventario de paquetes
+Nodo* arbolPaquetes = nullptr;
 
 // Crear un nodo nuevo
 Nodo* crearNodo(Paquete p) {
@@ -61,7 +63,7 @@ void imprimirPaquete(Paquete p) {
     cout << "Contenido:    " << p.contenido << " (" << p.peso << " kg)\n";
     cout << "Prioridad:    " << p.prioridad << "\n";
     cout << "Fecha envio:  " << p.fecha_envio << "\n";
-    cout << "Estado:       " << EstadoPaquete(p.estado) << "\n";
+    cout << "Estado:       " << estadoToString(p.estado) << "\n";
     cout << "Remitente:    " << p.remitente.nombre << " (" << p.remitente.direccion << ")\n";
     cout << "Destinatario: " << p.destinatario.nombre << " (" << p.destinatario.direccion << ")\n";
 }

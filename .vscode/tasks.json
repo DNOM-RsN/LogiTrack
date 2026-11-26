@@ -16,6 +16,7 @@
                 "${workspaceFolder}/src/Usuarios.cpp",
                 "${workspaceFolder}/src/Paquete.cpp",
                 "${workspaceFolder}/src/Operadores.cpp",
+                "${workspaceFolder}/src/inventario.cpp",
                 "-I${workspaceFolder}/include",
                 "-o",
                 "${workspaceFolder}/LogiTrack.exe"
