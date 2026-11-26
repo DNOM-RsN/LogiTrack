@@ -1,0 +1,45 @@
+#include "../include/Registro.h"
+#include <iostream>
+
+using namespace std;
+
+// Pantalla separada para registrar nuevos usuarios en el sistema (Admin u Operador)
+void pantallaRegistrarUsuario() {
+    string user, pass, nombre, idOp = "";
+    int tipoRol = 0;
+
+    cout << "\n======================================================\n";
+    cout << "           REGISTRO DE NUEVO USUARIO                  \n";
+    cout << "======================================================\n";
+    cout << " Seleccione el Rol:\n";
+    cout << "  1. Administrador (Empresa)\n";
+    cout << "  2. Operador (Conductor de Ruta)\n";
+    cout << " Opcion: ";
+    cin >> tipoRol;
+
+    if (tipoRol != 1 && tipoRol != 2) {
+        cout << "\n [Error] Rol invalido.\n";
+        return;
+    }
+
+    cout << " Nombre Completo: ";
+    cin.ignore();
+    getline(cin, nombre);
+    cout << " Nombre de Usuario (login): ";
+    cin >> user;
+    cout << " Contrasenia: ";
+    cin >> pass;
+
+    RolUsuario rol = (tipoRol == 1) ? ROL_ADMIN : ROL_OPERADOR;
+
+    if (rol == ROL_OPERADOR) {
+        cout << " Asigne un ID de Operador (ej: OP-105): ";
+        cin >> idOp;
+    }
+
+    if (registrarUsuario(user, pass, nombre, rol, idOp)) {
+        cout << "\n -> Usuario '" << user << "' creado y guardado exitosamente en data/usuarios.txt!\n";
+    } else {
+        cout << "\n [Error] El usuario '" << user << "' ya existe.\n";
+    }
+}
