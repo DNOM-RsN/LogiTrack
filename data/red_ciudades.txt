@@ -1,0 +1,9 @@
+# CiudadA CiudadB DistanciaKm CostoEnLempiras
+# Distancias y costos de ejemplo. Las carreteras son de doble sentido.
+Tegucigalpa Comayagua 85 500
+Tegucigalpa Danli 92 550
+Tegucigalpa "San Pedro Sula" 260 1200
+Comayagua Siguatepeque 34 250
+Siguatepeque "San Pedro Sula" 119 550
+"San Pedro Sula" "Puerto Cortes" 56 240
+"San Pedro Sula" "La Ceiba" 192 920
