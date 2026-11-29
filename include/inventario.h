@@ -1,5 +1,44 @@
 #pragma once
 #include "Paquete.h"
+#include <vector>
 
-// Gestión del Inventario de Paquetes mediante Árbol Binario (ABB)
+// Nodo del arbol binario para guardar paquetes
+struct Nodo {
+    Paquete dato;
+    Nodo* izquierda;
+    Nodo* derecha;
+};
+
+// Raiz del arbol de inventario
+extern Nodo* arbolPaquetes;
+
+// Funciones basicas del arbol
+Nodo* crearNodo(Paquete p);
+Nodo* insertar(Nodo* raiz, Paquete p);
+Nodo* buscar(Nodo* raiz, string id);
+Nodo* encontrarMinimo(Nodo* raiz);
+Nodo* eliminar(Nodo* raiz, string id);
+
+// Recorridos e impresion de paquetes
+void imprimirPaquete(Paquete p);
+void mostrarInorden(Nodo* raiz);
+void mostrarPreorden(Nodo* raiz);
+void mostrarPostorden(Nodo* raiz);
+
+// Carga inicial y filtros de paquetes
+void cargarPaquetesPrueba();
+void recolectarInorden(Nodo* raiz, vector<Paquete>& lista);
+vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado);
+
+// Conteo, altura y limpieza de memoria
+int contarNodos(Nodo* raiz);
+int contarHojas(Nodo* raiz);
+int calcularAltura(Nodo* raiz);
+void liberarArbol(Nodo* raiz);
+
+// Funciones usadas desde el menu
 void mostrarInorden();
+void menuInsertarPaquete();
+void menuBuscarPaquete();
+void menuEliminarPaquete();
+void menuReportesArbol();
