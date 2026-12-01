@@ -1,5 +1,6 @@
 #include "../include/inventario.h"
 #include <iostream>
+#include <limits>
 #include <string>
 
 using namespace std;
@@ -8,8 +9,8 @@ using namespace std;
 Nodo* arbolPaquetes = nullptr;
 bool inventarioCargado = false;
 
-// Crea un nodo nuevo con los datos del paquete
-Nodo* crearNodo(Paquete p) {
+// Crea un nodo nuevo con los datos del paquete (pasado por referencia constante)
+Nodo* crearNodo(const Paquete& p) {
     Nodo* nuevo = new Nodo();
     nuevo->dato = p;
     nuevo->izquierda = nullptr;
@@ -18,7 +19,7 @@ Nodo* crearNodo(Paquete p) {
 }
 
 // Inserta un paquete ordenandolo por su id_seguimiento
-Nodo* insertar(Nodo* raiz, Paquete p) {
+Nodo* insertar(Nodo* raiz, const Paquete& p) {
     if (raiz == nullptr) {
         return crearNodo(p);
     }
@@ -35,7 +36,7 @@ Nodo* insertar(Nodo* raiz, Paquete p) {
 }
 
 // Busca un paquete por su id_seguimiento
-Nodo* buscar(Nodo* raiz, string id) {
+Nodo* buscar(Nodo* raiz, const string& id) {
     if (raiz == nullptr || raiz->dato.id_seguimiento == id) {
         return raiz;
     }
@@ -56,7 +57,7 @@ Nodo* encontrarMinimo(Nodo* raiz) {
 }
 
 // Elimina un paquete del arbol segun su id_seguimiento
-Nodo* eliminar(Nodo* raiz, string id) {
+Nodo* eliminar(Nodo* raiz, const string& id) {
     if (raiz == nullptr) {
         return nullptr;
     }
@@ -94,18 +95,9 @@ Nodo* eliminar(Nodo* raiz, string id) {
     return raiz;
 }
 
-// Muestra la informacion completa de un paquete
-void imprimirPaquete(Paquete p) {
-    cout << "----------------------------------------\n";
-    cout << "ID:           " << p.id_seguimiento << "\n";
-    cout << "Contenido:    " << p.contenido << " (" << p.peso << " kg)\n";
-    cout << "Prioridad:    " << p.prioridad << "\n";
-    cout << "Fecha envio:  " << p.fecha_envio << "\n";
-    cout << "Estado:       " << estadoToString(p.estado) << "\n";
-    cout << "Ruta:         " << p.ciudad_origen << " -> " << p.ciudad_destino << "\n";
-    cout << "Remitente:    " << p.remitente.nombre << " (" << p.remitente.direccion << ")\n";
-    cout << "Destinatario: " << p.destinatario.nombre << " (" << p.destinatario.direccion << ")\n";
-    cout << "Operador:     " << p.operador.nombre << " [" << p.operador.id_operador << "]\n";
+// Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para evitar codigo duplicado
+void imprimirPaquete(const Paquete& p) {
+    mostrarInfoPaquete(p);
 }
 
 // Recorrido inorden: izquierda, raiz, derecha
@@ -293,10 +285,20 @@ void menuInsertarPaquete() {
     cout << "Contenido: ";
     getline(cin, p.contenido);
     cout << "Peso (kg): ";
-    cin >> p.peso;
+    while (!(cin >> p.peso) || p.peso <= 0) {
+        // Si el usuario escribe letras o un peso <= 0, limpiamos cin y pedimos de nuevo
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Ingrese un peso valido mayor a 0: ";
+    }
+
     cout << "Prioridad (1: Alta, 2: Media, 3: Baja): ";
-    cin >> p.prioridad;
-    cin.ignore();
+    while (!(cin >> p.prioridad) || p.prioridad < 1 || p.prioridad > 3) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Ingrese una prioridad valida (1, 2 o 3): ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Fecha de envio (AAAA-MM-DD): ";
     getline(cin, p.fecha_envio);
     cout << "Ciudad origen: ";
@@ -370,7 +372,12 @@ void menuReportesArbol() {
     cout << "3. Recorrido Postorden\n";
     cout << "4. Estadisticas del arbol (nodos, hojas, altura)\n";
     cout << "Seleccione una opcion: ";
-    cin >> op;
+    if (!(cin >> op)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Debe ingresar un numero valido.\n";
+        return;
+    }
 
     if (op == 1) {
         mostrarInorden(arbolPaquetes);

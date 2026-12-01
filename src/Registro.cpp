@@ -1,5 +1,6 @@
 #include "../include/Registro.h"
 #include <iostream>
+#include <limits>
 
 using namespace std;
 
@@ -15,15 +16,16 @@ void pantallaRegistrarUsuario() {
     cout << "  1. Administrador (Empresa)\n";
     cout << "  2. Operador (Conductor de Ruta)\n";
     cout << " Opcion: ";
-    cin >> tipoRol;
 
-    if (tipoRol != 1 && tipoRol != 2) {
+    if (!(cin >> tipoRol) || (tipoRol != 1 && tipoRol != 2)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "\n [Error] Rol invalido.\n";
         return;
     }
 
     cout << " Nombre Completo: ";
-    cin.ignore();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, nombre);
     cout << " Nombre de Usuario (login): ";
     cin >> user;

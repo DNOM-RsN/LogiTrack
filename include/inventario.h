@@ -13,14 +13,15 @@ struct Nodo {
 extern Nodo* arbolPaquetes;
 
 // Funciones basicas del arbol
-Nodo* crearNodo(Paquete p);
-Nodo* insertar(Nodo* raiz, Paquete p);
-Nodo* buscar(Nodo* raiz, string id);
+// Se usa referencia constante (const &) para no duplicar objetos grandes en memoria
+Nodo* crearNodo(const Paquete& p);
+Nodo* insertar(Nodo* raiz, const Paquete& p);
+Nodo* buscar(Nodo* raiz, const string& id);
 Nodo* encontrarMinimo(Nodo* raiz);
-Nodo* eliminar(Nodo* raiz, string id);
+Nodo* eliminar(Nodo* raiz, const string& id);
 
 // Recorridos e impresion de paquetes
-void imprimirPaquete(Paquete p);
+void imprimirPaquete(const Paquete& p);
 void mostrarInorden(Nodo* raiz);
 void mostrarPreorden(Nodo* raiz);
 void mostrarPostorden(Nodo* raiz);
