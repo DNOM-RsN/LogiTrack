@@ -1,8 +1,10 @@
 #include "../include/Menu.h"
+#include "../include/GrafoRutas.h"
 #include "../include/Login.h"
 #include "../include/Registro.h"
 #include "../include/inventario.h"
 #include <iostream>
+#include <limits>
 
 using namespace std;
 
@@ -46,7 +48,7 @@ void mostrarMenuPrincipal() {
             default:
                 cout << "\n [Error] Opcion invalida. Intente de nuevo.\n";
         }
-    } while (opcion != 0);
+    } while (opcion != 0 && cin);
 }
 
 void menuRastrearCliente() {
@@ -87,10 +89,13 @@ void menuAdmin(Usuario* user) {
         switch (op) {
             case 1:
             case 2:
-            case 3:
             case 4:
             case 5:
                 cout << "\n [Modulo conectado con el equipo de trabajo...]\n";
+                break;
+            case 3: // Modulo 2: Red de Distribucion y Rutas.
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                mostrarMenuRutas();
                 break;
             case 6:
                 pantallaRegistrarUsuario();
@@ -104,7 +109,7 @@ void menuAdmin(Usuario* user) {
             default:
                 cout << "\n [Error] Opcion invalida.\n";
         }
-    } while (op != 0);
+    } while (op != 0 && cin);
 }
 
 void menuOperador(Usuario* user) {

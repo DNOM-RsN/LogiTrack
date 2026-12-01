@@ -11,6 +11,7 @@
                 "-g",
                 "${workspaceFolder}/main.cpp",
                 "${workspaceFolder}/src/Menu.cpp",
+                "${workspaceFolder}/src/GrafoRutas.cpp",
                 "${workspaceFolder}/src/Login.cpp",
                 "${workspaceFolder}/src/Registro.cpp",
                 "${workspaceFolder}/src/Usuarios.cpp",
