@@ -15,11 +15,6 @@ static int leerOpcionMenu(const string& mensaje) {
     cout << mensaje;
     while (!(cin >> valor)) {
         cin.clear(); // Restaura el estado valido de cin
-        try {
-        statements
-        } catch (declaration) {
-        
-        }
         cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Descarta la linea invalida
         cout << " [Error] Entrada invalida. Ingrese un numero: ";
     }

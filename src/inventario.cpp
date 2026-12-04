@@ -1,4 +1,5 @@
 #include "../include/inventario.h"
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -95,23 +96,67 @@ Nodo* eliminar(Nodo* raiz, const string& id) {
     return raiz;
 }
 
-// Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para evitar codigo duplicado
+// Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para ver un paquete a detalle
 void imprimirPaquete(const Paquete& p) {
     mostrarInfoPaquete(p);
+}
+
+// Recorta un texto si supera el ancho de la columna para que la tabla no se desordene
+static string ajustarTexto(const string& texto, size_t ancho) {
+    if (texto.size() <= ancho) {
+        return texto;
+    }
+    if (ancho <= 2) {
+        return texto.substr(0, ancho);
+    }
+    return texto.substr(0, ancho - 2) + "..";
+}
+
+// Imprime los titulos de la tabla
+void imprimirEncabezadoTabla() {
+    cout << string(114, '=') << "\n";
+    cout << left
+         << setw(10) << "ID" << " | "
+         << setw(19) << "Contenido" << " | "
+         << setw(8)  << "Peso(kg)" << " | "
+         << setw(3)  << "Pri" << " | "
+         << setw(10) << "Fecha" << " | "
+         << setw(24) << "Estado" << " | "
+         << setw(22) << "Ruta" << "\n";
+    cout << string(114, '-') << "\n";
+}
+
+// Imprime un paquete como una fila de la tabla
+void imprimirFilaTabla(const Paquete& p) {
+    string ruta = p.ciudad_origen + " -> " + p.ciudad_destino;
+    cout << left
+         << setw(10) << ajustarTexto(p.id_seguimiento, 10) << " | "
+         << setw(19) << ajustarTexto(p.contenido, 19) << " | "
+         << setw(8)  << fixed << setprecision(2) << p.peso << " | "
+         << setw(3)  << p.prioridad << " | "
+         << setw(10) << ajustarTexto(p.fecha_envio, 10) << " | "
+         << setw(24) << ajustarTexto(estadoToString(p.estado), 24) << " | "
+         << setw(22) << ajustarTexto(ruta, 22) << "\n";
+}
+
+// Imprime la linea final de la tabla
+void imprimirPieTabla() {
+    cout << string(114, '=') << "\n";
+    cout << right;
 }
 
 // Recorrido inorden: izquierda, raiz, derecha
 void mostrarInorden(Nodo* raiz) {
     if (raiz == nullptr) return;
     mostrarInorden(raiz->izquierda);
-    imprimirPaquete(raiz->dato);
+    imprimirFilaTabla(raiz->dato);
     mostrarInorden(raiz->derecha);
 }
 
 // Recorrido preorden: raiz, izquierda, derecha
 void mostrarPreorden(Nodo* raiz) {
     if (raiz == nullptr) return;
-    imprimirPaquete(raiz->dato);
+    imprimirFilaTabla(raiz->dato);
     mostrarPreorden(raiz->izquierda);
     mostrarPreorden(raiz->derecha);
 }
@@ -121,7 +166,7 @@ void mostrarPostorden(Nodo* raiz) {
     if (raiz == nullptr) return;
     mostrarPostorden(raiz->izquierda);
     mostrarPostorden(raiz->derecha);
-    imprimirPaquete(raiz->dato);
+    imprimirFilaTabla(raiz->dato);
 }
 
 // Carga algunos paquetes iniciales de prueba usando un vector
@@ -263,7 +308,7 @@ void liberarArbol(Nodo* raiz) {
     delete raiz;
 }
 
-// Muestra el inventario completo desde el menu
+// Muestra el inventario completo en tabla desde el menu
 void mostrarInorden() {
     cargarPaquetesPrueba();
     if (arbolPaquetes == nullptr) {
@@ -271,7 +316,9 @@ void mostrarInorden() {
         return;
     }
     cout << "\n=== INVENTARIO DE PAQUETES (ORDENADO POR ID) ===\n";
+    imprimirEncabezadoTabla();
     mostrarInorden(arbolPaquetes);
+    imprimirPieTabla();
 }
 
 // Pide los datos por consola e inserta un paquete nuevo
@@ -331,7 +378,7 @@ void menuBuscarPaquete() {
     }
 }
 
-// Muestra los paquetes entregados y elimina el id elegido
+// Muestra los paquetes entregados en tabla y elimina el id elegido
 void menuEliminarPaquete() {
     cargarPaquetesPrueba();
     if (arbolPaquetes == nullptr) {
@@ -342,19 +389,29 @@ void menuEliminarPaquete() {
     vector<Paquete> entregados = filtrarPorEstado(arbolPaquetes, ENTREGADO);
     cout << "\n--- PAQUETES ENTREGADOS LISTOS PARA BAJA ---\n";
     if (entregados.empty()) {
-        cout << "No hay paquetes marcados como ENTREGADO.\n";
-    } else {
-        for (Paquete p : entregados) {
-            cout << " - " << p.id_seguimiento << " (" << p.contenido << ")\n";
-        }
+        cout << "No hay paquetes marcados como ENTREGADO para eliminar.\n";
+        return;
     }
+
+    imprimirEncabezadoTabla();
+    for (Paquete p : entregados) {
+        imprimirFilaTabla(p);
+    }
+    imprimirPieTabla();
 
     string id;
     cout << "Ingrese el ID del paquete a eliminar del arbol: ";
     cin >> id;
 
-    if (buscar(arbolPaquetes, id) == nullptr) {
+    Nodo* encontrado = buscar(arbolPaquetes, id);
+    if (encontrado == nullptr) {
         cout << "No se encontro el paquete " << id << ".\n";
+        return;
+    }
+
+    if (encontrado->dato.estado != ENTREGADO) {
+        cout << " [Error] Solo se pueden dar de baja paquetes entregados. Estado actual: "
+             << estadoToString(encontrado->dato.estado) << ".\n";
         return;
     }
 
@@ -380,11 +437,20 @@ void menuReportesArbol() {
     }
 
     if (op == 1) {
+        cout << "\n=== RECORRIDO INORDEN ===\n";
+        imprimirEncabezadoTabla();
         mostrarInorden(arbolPaquetes);
+        imprimirPieTabla();
     } else if (op == 2) {
+        cout << "\n=== RECORRIDO PREORDEN ===\n";
+        imprimirEncabezadoTabla();
         mostrarPreorden(arbolPaquetes);
+        imprimirPieTabla();
     } else if (op == 3) {
+        cout << "\n=== RECORRIDO POSTORDEN ===\n";
+        imprimirEncabezadoTabla();
         mostrarPostorden(arbolPaquetes);
+        imprimirPieTabla();
     } else if (op == 4) {
         cout << "Total de paquetes (nodos): " << contarNodos(arbolPaquetes) << "\n";
         cout << "Nodos hoja: " << contarHojas(arbolPaquetes) << "\n";

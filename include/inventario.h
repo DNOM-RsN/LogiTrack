@@ -20,8 +20,11 @@ Nodo* buscar(Nodo* raiz, const string& id);
 Nodo* encontrarMinimo(Nodo* raiz);
 Nodo* eliminar(Nodo* raiz, const string& id);
 
-// Recorridos e impresion de paquetes
+// Impresion en ficha, tabla y recorridos
 void imprimirPaquete(const Paquete& p);
+void imprimirEncabezadoTabla();
+void imprimirFilaTabla(const Paquete& p);
+void imprimirPieTabla();
 void mostrarInorden(Nodo* raiz);
 void mostrarPreorden(Nodo* raiz);
 void mostrarPostorden(Nodo* raiz);
