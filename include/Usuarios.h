@@ -25,6 +25,9 @@ struct Usuario {
         : username(user), password(pass), nombreCompleto(nombre), rol(r), id_operador(idOp) {}
 };
 
+// Lista global de usuarios cargados en memoria
+extern vector<Usuario> listaUsuarios;
+
 // Declaración de funciones
 void inicializarUsuarios();
 bool registrarUsuario(string user, string pass, string nombre, RolUsuario rol, string idOp = "");

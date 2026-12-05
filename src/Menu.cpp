@@ -2,6 +2,7 @@
 #include "../include/GrafoRutas.h"
 #include "../include/Login.h"
 #include "../include/Registro.h"
+#include "../include/Reportes.h"
 #include "../include/inventario.h"
 #include <iostream>
 #include <limits>
@@ -15,11 +16,6 @@ static int leerOpcionMenu(const string& mensaje) {
     cout << mensaje;
     while (!(cin >> valor)) {
         cin.clear(); // Restaura el estado valido de cin
-        try {
-        statements
-        } catch (declaration) {
-        
-        }
         cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Descarta la linea invalida
         cout << " [Error] Entrada invalida. Ingrese un numero: ";
     }
@@ -35,8 +31,7 @@ void mostrarMenuPrincipal() {
         cout << "            SISTEMA LOGITRACK C++ - MENU              \n";
         cout << "======================================================\n";
         cout << " 1. Iniciar Sesion (Personal: Admin / Operador)\n";
-        cout << " 2. Crear / Registrar Nuevo Usuario\n";
-        cout << " 3. Rastrear Paquete (Cliente - Solo con ID de Envio)\n";
+        cout << " 2. Rastrear Paquete (Cliente - Solo con ID de Envio)\n";
         cout << " 0. Salir del Sistema\n";
         cout << "------------------------------------------------------\n";
         opcion = leerOpcionMenu(" Seleccione una opcion: ");
@@ -57,9 +52,6 @@ void mostrarMenuPrincipal() {
                 break;
             }
             case 2:
-                pantallaRegistrarUsuario();
-                break;
-            case 3:
                 menuRastrearCliente();
                 break;
             case 0:
@@ -126,8 +118,8 @@ void menuAdmin(const Usuario& user) {
             case 4: // Modulo 1: Dar de baja paquetes entregados
                 menuEliminarPaquete();
                 break;
-            case 5: // Modulo 1: Recorridos y estadisticas del arbol
-                menuReportesArbol();
+            case 5: // Modulo de Reportes generales, exportacion y recorridos del arbol
+                mostrarMenuReportes();
                 break;
             case 6: // Registro de nuevos usuarios
                 pantallaRegistrarUsuario();
