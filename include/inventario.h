@@ -20,6 +20,9 @@ Nodo* buscar(Nodo* raiz, const string& id);
 Nodo* encontrarMinimo(Nodo* raiz);
 Nodo* eliminar(Nodo* raiz, const string& id);
 
+// Calculo de cobro
+double calcularCobro(const Paquete& p);
+
 // Impresion en ficha, tabla y recorridos
 void imprimirPaquete(const Paquete& p);
 void imprimirEncabezadoTabla();
@@ -34,6 +37,8 @@ void cargarPaquetesPrueba();
 string generarSiguienteIdPaquete();
 void recolectarInorden(Nodo* raiz, vector<Paquete>& lista);
 vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado);
+vector<Paquete> filtrarPorFecha(Nodo* raiz, const string& fechaInicio, const string& fechaFin);
+vector<Paquete> filtrarPorOperador(Nodo* raiz, const string& idOperador);
 
 // Conteo, altura y limpieza de memoria
 int contarNodos(Nodo* raiz);

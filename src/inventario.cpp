@@ -1,4 +1,5 @@
 #include "../include/inventario.h"
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -10,6 +11,68 @@ using namespace std;
 // Raiz del arbol y bandera para cargar los datos iniciales una sola vez
 Nodo* arbolPaquetes = nullptr;
 bool inventarioCargado = false;
+
+// Lee los operadores registrados en data/usuarios.txt (incluyendo los creados en el menu)
+static vector<Operador> obtenerOperadoresDisponibles() {
+    vector<Operador> lista;
+    ifstream archivo("data/usuarios.txt");
+
+    if (archivo.is_open()) {
+        string linea;
+        while (getline(archivo, linea)) {
+            if (!linea.empty() && linea.back() == '\r') {
+                linea.pop_back();
+            }
+            if (linea.empty()) continue;
+
+            stringstream ss(linea);
+            string user, pass, nombre, rolStr, idOp;
+            getline(ss, user, ',');
+            getline(ss, pass, ',');
+            getline(ss, nombre, ',');
+            getline(ss, rolStr, ',');
+            getline(ss, idOp, ',');
+
+            if (rolStr == "OPERADOR" && !idOp.empty()) {
+                lista.push_back(Operador(idOp, nombre, "", "N/A", "N/A"));
+            }
+        }
+        archivo.close();
+    }
+
+    if (lista.empty()) {
+        lista.push_back(Operador("OP-101", "Carlos Lopez", "9900-1122", "HND-4521", "N/A"));
+        lista.push_back(Operador("OP-102", "Mario Gomez", "9811-2233", "HND-7788", "N/A"));
+    }
+
+    return lista;
+}
+
+// Muestra los operadores disponibles y permite elegir uno por numero
+static bool seleccionarOperador(Operador& seleccionado) {
+    vector<Operador> operadores = obtenerOperadoresDisponibles();
+    cout << "Operadores disponibles:\n";
+    for (size_t i = 0; i < operadores.size(); i++) {
+        cout << " " << (i + 1) << ". [" << operadores[i].id_operador << "] "
+             << operadores[i].nombre << "\n";
+    }
+    cout << " 0. Sin asignar\n";
+    cout << "Seleccione operador: ";
+
+    int op = 0;
+    while (!(cin >> op) || op < 0 || op > static_cast<int>(operadores.size())) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Opcion invalida. Intente de nuevo: ";
+    }
+
+    if (op == 0) {
+        return false;
+    }
+
+    seleccionado = operadores[op - 1];
+    return true;
+}
 
 // Crea un nodo nuevo con los datos del paquete (pasado por referencia constante)
 Nodo* crearNodo(const Paquete& p) {
@@ -97,9 +160,26 @@ Nodo* eliminar(Nodo* raiz, const string& id) {
     return raiz;
 }
 
+// Calcula el cobro estimado del paquete segun tarifa base, peso y prioridad
+double calcularCobro(const Paquete& p) {
+    double tarifaBase = 100.0;
+    double costoPeso = p.peso * 25.0;
+    double recargoPrioridad = 0.0;
+
+    if (p.prioridad == 1) {
+        recargoPrioridad = 100.0;
+    } else if (p.prioridad == 2) {
+        recargoPrioridad = 50.0;
+    }
+
+    return tarifaBase + costoPeso + recargoPrioridad;
+}
+
 // Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para ver un paquete a detalle
 void imprimirPaquete(const Paquete& p) {
     mostrarInfoPaquete(p);
+    cout << " Total a cobrar:    L. " << fixed << setprecision(2) << calcularCobro(p) << "\n";
+    cout << "============================================================\n";
 }
 
 // Recorta un texto si supera el ancho de la columna para que la tabla no se desordene
@@ -280,6 +360,34 @@ vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado) {
     return filtrados;
 }
 
+// Filtra los paquetes dentro de un rango de fechas (AAAA-MM-DD)
+vector<Paquete> filtrarPorFecha(Nodo* raiz, const string& fechaInicio, const string& fechaFin) {
+    vector<Paquete> todos;
+    recolectarInorden(raiz, todos);
+
+    vector<Paquete> filtrados;
+    for (Paquete p : todos) {
+        if (p.fecha_envio >= fechaInicio && p.fecha_envio <= fechaFin) {
+            filtrados.push_back(p);
+        }
+    }
+    return filtrados;
+}
+
+// Filtra los paquetes asignados a un id de operador
+vector<Paquete> filtrarPorOperador(Nodo* raiz, const string& idOperador) {
+    vector<Paquete> todos;
+    recolectarInorden(raiz, todos);
+
+    vector<Paquete> filtrados;
+    for (Paquete p : todos) {
+        if (p.operador.id_operador == idOperador) {
+            filtrados.push_back(p);
+        }
+    }
+    return filtrados;
+}
+
 // Cuenta cuantos paquetes hay en el arbol
 int contarNodos(Nodo* raiz) {
     if (raiz == nullptr) return 0;
@@ -384,13 +492,22 @@ void menuInsertarPaquete() {
     getline(cin, p.remitente.nombre);
     cout << "Nombre del destinatario: ";
     getline(cin, p.destinatario.nombre);
-    p.estado = REGISTRADO;
+
+    Operador opElegido;
+    if (seleccionarOperador(opElegido)) {
+        opElegido.ruta_asignada = p.ciudad_origen + " -> " + p.ciudad_destino;
+        p.operador = opElegido;
+        p.estado = EN_TRANSITO;
+    } else {
+        p.estado = REGISTRADO;
+    }
 
     arbolPaquetes = insertar(arbolPaquetes, p);
-    cout << "-> Operacion completada.\n";
+    cout << "-> Operacion completada. Total a cobrar: L. "
+         << fixed << setprecision(2) << calcularCobro(p) << "\n";
 }
 
-// Pide un id y muestra el paquete si existe
+// Pide un id, muestra el paquete y permite asignarle o cambiarle operador
 void menuBuscarPaquete() {
     cargarPaquetesPrueba();
     string id;
@@ -401,6 +518,27 @@ void menuBuscarPaquete() {
     Nodo* encontrado = buscar(arbolPaquetes, id);
     if (encontrado != nullptr) {
         imprimirPaquete(encontrado->dato);
+
+        if (encontrado->dato.estado != ENTREGADO) {
+            int cambiar = 0;
+            cout << "Desea asignar o cambiar operador? (1: Si, 0: No): ";
+            if (cin >> cambiar && cambiar == 1) {
+                Operador opElegido;
+                if (seleccionarOperador(opElegido)) {
+                    opElegido.ruta_asignada = encontrado->dato.ciudad_origen + " -> " + encontrado->dato.ciudad_destino;
+                    encontrado->dato.operador = opElegido;
+                    encontrado->dato.estado = EN_TRANSITO;
+                    cout << "-> Operador asignado correctamente.\n";
+                } else {
+                    encontrado->dato.operador = Operador();
+                    encontrado->dato.estado = REGISTRADO;
+                    cout << "-> Paquete dejado sin asignar.\n";
+                }
+            } else {
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            }
+        }
     } else {
         cout << "El paquete " << id << " no existe en el inventario.\n";
     }
@@ -447,15 +585,23 @@ void menuEliminarPaquete() {
     cout << "-> Paquete " << id << " eliminado del inventario.\n";
 }
 
-// Submenu para ver recorridos y datos del arbol
+// Submenu para ver recorridos, filtros y datos del arbol
 void menuReportesArbol() {
     cargarPaquetesPrueba();
+    if (arbolPaquetes == nullptr) {
+        cout << "No hay paquetes en el inventario.\n";
+        return;
+    }
+
     int op = 0;
     cout << "\n--- REPORTES Y RECORRIDOS DEL ARBOL ---\n";
     cout << "1. Recorrido Inorden (ordenado por ID)\n";
     cout << "2. Recorrido Preorden\n";
     cout << "3. Recorrido Postorden\n";
     cout << "4. Estadisticas del arbol (nodos, hojas, altura)\n";
+    cout << "5. Filtrar paquetes por estado\n";
+    cout << "6. Filtrar paquetes por rango de fechas\n";
+    cout << "7. Filtrar paquetes por operador\n";
     cout << "Seleccione una opcion: ";
     if (!(cin >> op)) {
         cin.clear();
@@ -483,6 +629,62 @@ void menuReportesArbol() {
         cout << "Total de paquetes (nodos): " << contarNodos(arbolPaquetes) << "\n";
         cout << "Nodos hoja: " << contarHojas(arbolPaquetes) << "\n";
         cout << "Altura del arbol: " << calcularAltura(arbolPaquetes) << "\n";
+    } else if (op == 5) {
+        int est = 0;
+        cout << "Estado (1: Registrado, 2: En Transito, 3: Entregado): ";
+        if (!(cin >> est) || est < 1 || est > 3) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << " [Error] Estado invalido.\n";
+            return;
+        }
+        EstadoPaquete buscado = REGISTRADO;
+        if (est == 2) buscado = EN_TRANSITO;
+        else if (est == 3) buscado = ENTREGADO;
+
+        vector<Paquete> lista = filtrarPorEstado(arbolPaquetes, buscado);
+        if (lista.empty()) {
+            cout << "No hay paquetes con ese estado.\n";
+        } else {
+            imprimirEncabezadoTabla();
+            for (const Paquete& p : lista) {
+                imprimirFilaTabla(p);
+            }
+            imprimirPieTabla();
+        }
+    } else if (op == 6) {
+        string inicio, fin;
+        cout << "Fecha inicio (AAAA-MM-DD): ";
+        cin >> inicio;
+        cout << "Fecha fin (AAAA-MM-DD): ";
+        cin >> fin;
+
+        vector<Paquete> lista = filtrarPorFecha(arbolPaquetes, inicio, fin);
+        if (lista.empty()) {
+            cout << "No hay paquetes en ese rango de fechas.\n";
+        } else {
+            imprimirEncabezadoTabla();
+            for (const Paquete& p : lista) {
+                imprimirFilaTabla(p);
+            }
+            imprimirPieTabla();
+        }
+    } else if (op == 7) {
+        Operador opElegido;
+        string idOp = "OP-000";
+        if (seleccionarOperador(opElegido)) {
+            idOp = opElegido.id_operador;
+        }
+        vector<Paquete> lista = filtrarPorOperador(arbolPaquetes, idOp);
+        if (lista.empty()) {
+            cout << "No hay paquetes para ese operador.\n";
+        } else {
+            imprimirEncabezadoTabla();
+            for (const Paquete& p : lista) {
+                imprimirFilaTabla(p);
+            }
+            imprimirPieTabla();
+        }
     } else {
         cout << "Opcion invalida.\n";
     }
