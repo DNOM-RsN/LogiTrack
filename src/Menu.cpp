@@ -1,10 +1,14 @@
 #include "../include/Menu.h"
 #include "../include/GrafoRutas.h"
 #include "../include/Login.h"
+#include "../include/Ordenamiento.h"
 #include "../include/Registro.h"
+#include "../include/TablaHash.h"
 #include "../include/inventario.h"
+#include <algorithm>
 #include <iostream>
 #include <limits>
+#include <vector>
 
 using namespace std;
 
@@ -89,6 +93,91 @@ void menuRastrearCliente() {
     }
 }
 
+// Submenu Modulo 3: Ordenamiento (Burbuja, QuickSort y Comparativa)
+static void menuOrdenamiento() {
+    cargarPaquetesPrueba();
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
+
+    if (lista.empty()) {
+        cout << "\n [Aviso] No hay paquetes para ordenar.\n";
+        return;
+    }
+
+    int op = 0;
+    do {
+        cout << "\n--- MODULO 3: ORDENAMIENTO POR PESO ---\n";
+        cout << " 1. Ordenar con Metodo Burbuja\n";
+        cout << " 2. Ordenar con QuickSort\n";
+        cout << " 3. Comparar Tiempos (Burbuja vs QuickSort)\n";
+        cout << " 0. Volver\n";
+        op = leerOpcionMenu(" Seleccione una opcion: ");
+
+        if (op == 1 || op == 2) {
+            vector<Paquete> copia = lista;
+            if (op == 1) {
+                ordenarBurbuja(copia);
+                cout << "\n -> Paquetes ordenados por peso (Burbuja):\n";
+            } else {
+                ordenarQuickSort(copia);
+                cout << "\n -> Paquetes ordenados por peso (QuickSort):\n";
+            }
+            for (const Paquete& p : copia) {
+                cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | "
+                     << p.contenido << " (" << estadoToString(p.estado) << ")\n";
+            }
+        } else if (op == 3) {
+            cout << "\n -> Comparativa de tiempos sobre " << lista.size() << " paquetes:\n";
+            compararTiempos(lista);
+        } else if (op != 0) {
+            cout << " [Error] Opcion invalida.\n";
+        }
+    } while (op != 0);
+}
+
+// Submenu Modulo 4: Busqueda de Clientes (Tabla Hash y Busqueda Binaria)
+static void menuBusquedaClientes() {
+    cargarPaquetesPrueba();
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
+
+    TablaHash tabla;
+    vector<Cliente> clientes;
+    for (const Paquete& p : lista) {
+        if (!p.remitente.id_cliente.empty()) {
+            tabla.insertar(p.remitente);
+            clientes.push_back(p.remitente);
+        }
+        if (!p.destinatario.id_cliente.empty()) {
+            tabla.insertar(p.destinatario);
+            clientes.push_back(p.destinatario);
+        }
+    }
+
+    // Ordenamos el vector por id_cliente para poder usar Busqueda Binaria
+    sort(clientes.begin(), clientes.end(),
+         [](const Cliente& a, const Cliente& b) { return a.id_cliente < b.id_cliente; });
+
+    string id;
+    cout << "\n--- MODULO 4: BUSQUEDA DE CLIENTES ---\n";
+    cout << " Ingrese ID de cliente (ej: C-01 a C-10): ";
+    cin >> id;
+
+    Cliente* cHash = tabla.buscar(id);
+    int idxBin = busquedaBinariaCliente(clientes, id);
+
+    if (cHash != nullptr && idxBin != -1) {
+        cout << "\n -> Cliente encontrado (Tabla Hash O(1) y Binaria O(log n)):\n";
+        cout << "  ID:        " << cHash->id_cliente << "\n";
+        cout << "  Nombre:    " << cHash->nombre << "\n";
+        cout << "  Ciudad:    " << cHash->ciudad << "\n";
+        cout << "  Direccion: " << cHash->direccion << "\n";
+        cout << "  Telefono:  " << cHash->telefono << "\n";
+    } else {
+        cout << "\n [Aviso] No se encontro ningun cliente con ID '" << id << "'.\n";
+    }
+}
+
 void menuAdmin(const Usuario& user) {
     int op = 0;
     do {
@@ -103,6 +192,8 @@ void menuAdmin(const Usuario& user) {
         cout << " 5. Generacion de Reportes y Recorridos (In-Orden)\n";
         cout << " 6. Crear / Registrar Nuevo Usuario\n";
         cout << " 7. Mostrar Inventario Completo\n";
+        cout << " 8. Ordenamiento y Tiempos (Burbuja / QuickSort)\n";
+        cout << " 9. Busqueda de Clientes (Tabla Hash / Binaria)\n";
         cout << " 0. Cerrar Sesion\n";
         cout << "------------------------------------------------------\n";
         op = leerOpcionMenu(" Seleccione una opcion: ");
@@ -129,6 +220,12 @@ void menuAdmin(const Usuario& user) {
                 break;
             case 7: // Acceso rapido al listado In-Orden
                 mostrarInorden();
+                break;
+            case 8: // Modulo 3: Burbuja, QuickSort y Comparativa
+                menuOrdenamiento();
+                break;
+            case 9: // Modulo 4: Tabla Hash y Busqueda Binaria
+                menuBusquedaClientes();
                 break;
             case 0:
                 cout << "\n Cerrando sesion de Administrador...\n";
