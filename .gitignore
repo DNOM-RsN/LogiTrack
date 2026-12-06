@@ -3,6 +3,7 @@
 *.o
 *.obj
 *.out
+*.pdb
 
 # VS Code historial local / temporales
 .vscode/*

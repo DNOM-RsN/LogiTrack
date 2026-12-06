@@ -18,6 +18,8 @@
                 "${workspaceFolder}/src/Paquete.cpp",
                 "${workspaceFolder}/src/Operadores.cpp",
                 "${workspaceFolder}/src/inventario.cpp",
+                "${workspaceFolder}/src/Ordenamiento.cpp",
+                "${workspaceFolder}/src/TablaHash.cpp",
                 "-I${workspaceFolder}/include",
                 "-o",
                 "${workspaceFolder}/LogiTrack.exe"
