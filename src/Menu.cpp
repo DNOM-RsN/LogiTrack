@@ -106,6 +106,7 @@ static void menuOrdenamiento() {
         cout << " 1. Ordenar con Metodo Burbuja\n";
         cout << " 2. Ordenar con QuickSort\n";
         cout << " 3. Comparar Tiempos (Burbuja vs QuickSort)\n";
+        cout << " 4. Ordenamiento Externo de CSV (data/paquetes.csv)\n";
         cout << " 0. Volver\n";
         op = leerOpcionMenu(" Seleccione una opcion: ");
 
@@ -125,6 +126,14 @@ static void menuOrdenamiento() {
         } else if (op == 3) {
             cout << "\n -> Comparativa de tiempos sobre " << lista.size() << " paquetes:\n";
             compararTiempos(lista);
+        } else if (op == 4) {
+            const string entrada = "data/paquetes.csv";
+            const string salida = "data/paquetes_ordenados.csv";
+            if (ordenarArchivoExterno(entrada, salida, 4)) {
+                cout << "\n -> Archivo '" << entrada << "' ordenado por peso en '" << salida << "'!\n";
+            } else {
+                cout << "\n [Error] No se pudo ordenar el archivo '" << entrada << "'.\n";
+            }
         } else if (op != 0) {
             cout << " [Error] Opcion invalida.\n";
         }

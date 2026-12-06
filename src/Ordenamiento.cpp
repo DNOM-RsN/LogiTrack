@@ -6,6 +6,7 @@
 #include <iostream>
 #include <queue>
 #include <sstream>
+#include <stdexcept>
 
 // Ordena una parte del vector usando QuickSort.
 void quickSortParte(
@@ -59,16 +60,20 @@ void ordenarQuickSort(std::vector<Paquete>& paquetes) {
     }
 }
 
-// Ordena paquetes comparando cada elemento con el siguiente.
+// Ordena paquetes comparando cada elemento con el siguiente (con corte temprano).
 void ordenarBurbuja(std::vector<Paquete>& paquetes) {
-    for (int i = 0; i < static_cast<int>(paquetes.size()) - 1; i++) {
-        for (int j = 0;
-             j < static_cast<int>(paquetes.size()) - i - 1;
-             j++) {
-
+    int n = static_cast<int>(paquetes.size());
+    for (int i = 0; i < n - 1; i++) {
+        bool huboIntercambio = false;
+        for (int j = 0; j < n - i - 1; j++) {
             if (paquetes[j].peso > paquetes[j + 1].peso) {
                 std::swap(paquetes[j], paquetes[j + 1]);
+                huboIntercambio = true;
             }
+        }
+        // Si no hubo intercambios en esta pasada, el vector ya esta ordenado.
+        if (!huboIntercambio) {
+            break;
         }
     }
 }
@@ -86,16 +91,17 @@ void compararTiempos(const std::vector<Paquete>& paquetes) {
     ordenarQuickSort(copiaQuickSort);
     auto finQuickSort = std::chrono::high_resolution_clock::now();
 
-    auto tiempoBurbuja =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
+    auto usBurbuja =
+        std::chrono::duration_cast<std::chrono::microseconds>(
             finBurbuja - inicioBurbuja).count();
-
-    auto tiempoQuickSort =
-        std::chrono::duration_cast<std::chrono::milliseconds>(
+    auto usQuickSort =
+        std::chrono::duration_cast<std::chrono::microseconds>(
             finQuickSort - inicioQuickSort).count();
 
-    std::cout << "Burbuja: " << tiempoBurbuja << " milisegundos\n";
-    std::cout << "QuickSort: " << tiempoQuickSort << " milisegundos\n";
+    std::cout << "Burbuja:   " << usBurbuja << " microsegundos ("
+              << (usBurbuja / 1000.0) << " ms)\n";
+    std::cout << "QuickSort: " << usQuickSort << " microsegundos ("
+              << (usQuickSort / 1000.0) << " ms)\n";
 }
 
 // Representa una fila del CSV y su valor numérico de ordenamiento.
@@ -104,14 +110,18 @@ struct RegistroArchivo {
     std::string linea;
 };
 
-// Lee el número inicial de una fila CSV.
+// Lee la columna del peso (2da columna) de una fila CSV: ID,peso,...
 double obtenerClave(const std::string& linea) {
     std::stringstream separador(linea);
-    std::string primerCampo;
+    std::string idCampo;
+    std::string pesoCampo;
 
-    std::getline(separador, primerCampo, ',');
+    std::getline(separador, idCampo, ',');
+    if (!std::getline(separador, pesoCampo, ',') || pesoCampo.empty()) {
+        throw std::runtime_error("Fila CSV sin columna de peso");
+    }
 
-    return std::stod(primerCampo);
+    return std::stod(pesoCampo);
 }
 
 // Ordena un CSV usando bloques temporales.
@@ -202,6 +212,11 @@ bool ordenarArchivoExterno(
         archivosTemporales.push_back(nombreTemporal);
     }
 
+    // Si no hubo filas validas, no hay nada que mezclar.
+    if (archivosTemporales.empty()) {
+        return false;
+    }
+
     // Abre todos los bloques temporales.
     std::vector<std::ifstream> entradasTemporales;
     entradasTemporales.reserve(archivosTemporales.size());
@@ -237,6 +252,12 @@ bool ordenarArchivoExterno(
     std::ofstream salida(archivoSalida);
 
     if (!salida.is_open()) {
+        for (std::ifstream& temporal : entradasTemporales) {
+            temporal.close();
+        }
+        for (const std::string& nombre : archivosTemporales) {
+            std::remove(nombre.c_str());
+        }
         return false;
     }
 
