@@ -1,5 +1,6 @@
 #include "../include/Usuarios.h"
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 
 // Lista en memoria de usuarios registrados
@@ -8,6 +9,39 @@ const string RUTA_USUARIOS = "data/usuarios.txt";
 
 string rolToString(RolUsuario rol) {
     return (rol == ROL_ADMIN) ? "ADMIN" : "OPERADOR";
+}
+
+// Busca el ID de operador más alto ("OP-XXX") y devuelve el siguiente disponible
+string generarSiguienteIdOperador() {
+    int numeroMayor = 100;
+    const string prefijo = "OP-";
+
+    for (const Usuario& usuario : listaUsuarios) {
+        if (usuario.id_operador.compare(0, prefijo.size(), prefijo) == 0) {
+            try {
+                int numero = stoi(usuario.id_operador.substr(prefijo.size()));
+                if (numero > numeroMayor) {
+                    numeroMayor = numero;
+                }
+            } catch (...) {
+                // Ignora IDs con formato numérico inválido
+            }
+        }
+    }
+
+    ostringstream idNuevo;
+    idNuevo << "OP-" << setw(3) << setfill('0') << (numeroMayor + 1);
+    return idNuevo.str();
+}
+
+// Busca un operador registrado por su ID de unidad (ej: "OP-101")
+Usuario* buscarOperadorPorId(const string& idOperador) {
+    for (auto& u : listaUsuarios) {
+        if (u.rol == ROL_OPERADOR && u.id_operador == idOperador) {
+            return &u;
+        }
+    }
+    return nullptr;
 }
 
 // Carga usuarios desde disco o precarga cuentas iniciales
@@ -66,6 +100,16 @@ bool registrarUsuario(string user, string pass, string nombre, RolUsuario rol, s
             return false; // El nombre de usuario ya existe
         }
     }
+
+    // Si es operador y no se especificó ID manual, se genera automáticamente
+    if (rol == ROL_OPERADOR) {
+        if (idOp.empty()) {
+            idOp = generarSiguienteIdOperador();
+        }
+    } else {
+        idOp = "";
+    }
+
     Usuario nuevo(user, pass, nombre, rol, idOp);
     listaUsuarios.push_back(nuevo);
     guardarUsuarioEnArchivo(nuevo);

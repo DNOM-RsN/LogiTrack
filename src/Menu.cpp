@@ -34,8 +34,7 @@ void mostrarMenuPrincipal() {
         cout << "            SISTEMA LOGITRACK C++ - MENU              \n";
         cout << "======================================================\n";
         cout << " 1. Iniciar Sesion (Personal: Admin / Operador)\n";
-        cout << " 2. Crear / Registrar Nuevo Usuario\n";
-        cout << " 3. Rastrear Paquete (Cliente - Solo con ID de Envio)\n";
+        cout << " 2. Rastrear Paquete (Cliente - Solo con ID de Envio)\n";
         cout << " 0. Salir del Sistema\n";
         cout << "------------------------------------------------------\n";
         opcion = leerOpcionMenu(" Seleccione una opcion: ");
@@ -56,9 +55,6 @@ void mostrarMenuPrincipal() {
                 break;
             }
             case 2:
-                pantallaRegistrarUsuario();
-                break;
-            case 3:
                 menuRastrearCliente();
                 break;
             case 0:
