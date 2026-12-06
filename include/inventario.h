@@ -31,6 +31,7 @@ void mostrarPostorden(Nodo* raiz);
 
 // Carga inicial y filtros de paquetes
 void cargarPaquetesPrueba();
+string generarSiguienteIdPaquete();
 void recolectarInorden(Nodo* raiz, vector<Paquete>& lista);
 vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado);
 

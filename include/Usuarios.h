@@ -32,3 +32,5 @@ Usuario* autenticarUsuario(string user, string pass);
 void cargarUsuariosDesdeArchivo();
 void guardarUsuarioEnArchivo(const Usuario& u);
 string rolToString(RolUsuario rol);
+string generarSiguienteIdOperador();
+Usuario* buscarOperadorPorId(const string& idOperador);

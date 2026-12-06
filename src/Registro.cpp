@@ -35,8 +35,8 @@ void pantallaRegistrarUsuario() {
     RolUsuario rol = (tipoRol == 1) ? ROL_ADMIN : ROL_OPERADOR;
 
     if (rol == ROL_OPERADOR) {
-        cout << " Asigne un ID de Operador (ej: OP-105): ";
-        cin >> idOp;
+        idOp = generarSiguienteIdOperador();
+        cout << " -> ID de Operador asignado automaticamente: " << idOp << "\n";
     }
 
     if (registrarUsuario(user, pass, nombre, rol, idOp)) {

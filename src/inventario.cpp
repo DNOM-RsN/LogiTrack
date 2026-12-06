@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <string>
 
 using namespace std;
@@ -321,14 +322,41 @@ void mostrarInorden() {
     imprimirPieTabla();
 }
 
+// Genera automaticamente el siguiente ID de seguimiento ("PKG-XXXX")
+string generarSiguienteIdPaquete() {
+    int numeroMayor = 1000;
+    const string prefijo = "PKG-";
+
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
+
+    for (const Paquete& p : lista) {
+        if (p.id_seguimiento.compare(0, prefijo.size(), prefijo) == 0) {
+            try {
+                int numero = stoi(p.id_seguimiento.substr(prefijo.size()));
+                if (numero > numeroMayor) {
+                    numeroMayor = numero;
+                }
+            } catch (...) {
+                // Ignora IDs con formato numerico invalido
+            }
+        }
+    }
+
+    ostringstream idNuevo;
+    idNuevo << "PKG-" << setw(4) << setfill('0') << (numeroMayor + 1);
+    return idNuevo.str();
+}
+
 // Pide los datos por consola e inserta un paquete nuevo
 void menuInsertarPaquete() {
     cargarPaquetesPrueba();
     Paquete p;
+    p.id_seguimiento = generarSiguienteIdPaquete();
+
     cout << "\n--- INSERTAR NUEVO PAQUETE ---\n";
-    cout << "ID de seguimiento (ej. PKG-1006): ";
-    cin >> p.id_seguimiento;
-    cin.ignore();
+    cout << " -> ID de seguimiento asignado automaticamente: " << p.id_seguimiento << "\n";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Contenido: ";
     getline(cin, p.contenido);
     cout << "Peso (kg): ";
