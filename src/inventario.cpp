@@ -1,0 +1,395 @@
+#include "../include/inventario.h"
+#include <iostream>
+#include <limits>
+#include <string>
+
+using namespace std;
+
+// Raiz del arbol y bandera para cargar los datos iniciales una sola vez
+Nodo* arbolPaquetes = nullptr;
+bool inventarioCargado = false;
+
+// Crea un nodo nuevo con los datos del paquete (pasado por referencia constante)
+Nodo* crearNodo(const Paquete& p) {
+    Nodo* nuevo = new Nodo();
+    nuevo->dato = p;
+    nuevo->izquierda = nullptr;
+    nuevo->derecha = nullptr;
+    return nuevo;
+}
+
+// Inserta un paquete ordenandolo por su id_seguimiento
+Nodo* insertar(Nodo* raiz, const Paquete& p) {
+    if (raiz == nullptr) {
+        return crearNodo(p);
+    }
+
+    if (p.id_seguimiento < raiz->dato.id_seguimiento) {
+        raiz->izquierda = insertar(raiz->izquierda, p);
+    } else if (p.id_seguimiento > raiz->dato.id_seguimiento) {
+        raiz->derecha = insertar(raiz->derecha, p);
+    } else {
+        cout << "Aviso: Ya existe un paquete con el ID " << p.id_seguimiento << endl;
+    }
+
+    return raiz;
+}
+
+// Busca un paquete por su id_seguimiento
+Nodo* buscar(Nodo* raiz, const string& id) {
+    if (raiz == nullptr || raiz->dato.id_seguimiento == id) {
+        return raiz;
+    }
+
+    if (id < raiz->dato.id_seguimiento) {
+        return buscar(raiz->izquierda, id);
+    } else {
+        return buscar(raiz->derecha, id);
+    }
+}
+
+// Busca el nodo con el id menor (sirve para eliminar nodos con dos hijos)
+Nodo* encontrarMinimo(Nodo* raiz) {
+    while (raiz != nullptr && raiz->izquierda != nullptr) {
+        raiz = raiz->izquierda;
+    }
+    return raiz;
+}
+
+// Elimina un paquete del arbol segun su id_seguimiento
+Nodo* eliminar(Nodo* raiz, const string& id) {
+    if (raiz == nullptr) {
+        return nullptr;
+    }
+
+    if (id < raiz->dato.id_seguimiento) {
+        raiz->izquierda = eliminar(raiz->izquierda, id);
+    } else if (id > raiz->dato.id_seguimiento) {
+        raiz->derecha = eliminar(raiz->derecha, id);
+    } else {
+        // Caso 1: el nodo no tiene hijos
+        if (raiz->izquierda == nullptr && raiz->derecha == nullptr) {
+            delete raiz;
+            return nullptr;
+        }
+        // Caso 2: solo tiene hijo derecho
+        else if (raiz->izquierda == nullptr) {
+            Nodo* temp = raiz->derecha;
+            delete raiz;
+            return temp;
+        }
+        // Caso 2: solo tiene hijo izquierdo
+        else if (raiz->derecha == nullptr) {
+            Nodo* temp = raiz->izquierda;
+            delete raiz;
+            return temp;
+        }
+        // Caso 3: tiene dos hijos, se reemplaza por el menor del lado derecho
+        else {
+            Nodo* sucesor = encontrarMinimo(raiz->derecha);
+            raiz->dato = sucesor->dato;
+            raiz->derecha = eliminar(raiz->derecha, sucesor->dato.id_seguimiento);
+        }
+    }
+
+    return raiz;
+}
+
+// Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para evitar codigo duplicado
+void imprimirPaquete(const Paquete& p) {
+    mostrarInfoPaquete(p);
+}
+
+// Recorrido inorden: izquierda, raiz, derecha
+void mostrarInorden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    mostrarInorden(raiz->izquierda);
+    imprimirPaquete(raiz->dato);
+    mostrarInorden(raiz->derecha);
+}
+
+// Recorrido preorden: raiz, izquierda, derecha
+void mostrarPreorden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    imprimirPaquete(raiz->dato);
+    mostrarPreorden(raiz->izquierda);
+    mostrarPreorden(raiz->derecha);
+}
+
+// Recorrido postorden: izquierda, derecha, raiz
+void mostrarPostorden(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    mostrarPostorden(raiz->izquierda);
+    mostrarPostorden(raiz->derecha);
+    imprimirPaquete(raiz->dato);
+}
+
+// Carga algunos paquetes iniciales de prueba usando un vector
+void cargarPaquetesPrueba() {
+    if (inventarioCargado == true) {
+        return;
+    }
+    inventarioCargado = true;
+
+    vector<Paquete> iniciales;
+
+    Paquete p1;
+    p1.id_seguimiento = "PKG-1003";
+    p1.peso = 3.5;
+    p1.contenido = "Laptop y cargador";
+    p1.prioridad = 1;
+    p1.fecha_envio = "2026-11-25";
+    p1.estado = EN_TRANSITO;
+    p1.ciudad_origen = "San Pedro Sula";
+    p1.ciudad_destino = "Tegucigalpa";
+    p1.punto_entrega = "Sucursal Centro TGU";
+    p1.remitente = Cliente("C-01", "Carlos Lopez", "Bo. Rio de Piedras", "San Pedro Sula", "0501-1995-00123", "9988-1122");
+    p1.destinatario = Cliente("C-02", "Ana Martinez", "Col. Kennedy", "Tegucigalpa", "0801-1998-04567", "8877-3344");
+    p1.operador = Operador("OP-101", "Carlos Lopez", "9900-1122", "HND-4521", "SPS -> TGU");
+    iniciales.push_back(p1);
+
+    Paquete p2;
+    p2.id_seguimiento = "PKG-1001";
+    p2.peso = 1.2;
+    p2.contenido = "Documentos legales";
+    p2.prioridad = 1;
+    p2.fecha_envio = "2026-11-24";
+    p2.estado = ENTREGADO;
+    p2.ciudad_origen = "La Ceiba";
+    p2.ciudad_destino = "Tegucigalpa";
+    p2.punto_entrega = "Sucursal Boulevard Morazan";
+    p2.remitente = Cliente("C-03", "Maria Gomez", "Centro", "La Ceiba", "0101-1992-01234", "9911-2233");
+    p2.destinatario = Cliente("C-04", "Jose Perez", "Col. Palmira", "Tegucigalpa", "0801-1990-09876", "3344-5566");
+    p2.operador = Operador("OP-102", "Mario Gomez", "9811-2233", "HND-7788", "LCE -> TGU");
+    iniciales.push_back(p2);
+
+    Paquete p3;
+    p3.id_seguimiento = "PKG-1005";
+    p3.peso = 8.0;
+    p3.contenido = "Ropa y calzado";
+    p3.prioridad = 3;
+    p3.fecha_envio = "2026-11-26";
+    p3.estado = REGISTRADO;
+    p3.ciudad_origen = "Comayagua";
+    p3.ciudad_destino = "Choluteca";
+    p3.punto_entrega = "Sucursal Sur";
+    p3.remitente = Cliente("C-05", "Luis Mejia", "Bo. Abajo", "Comayagua", "0301-1996-02211", "9876-5432");
+    p3.destinatario = Cliente("C-06", "Elena Torres", "Bo. El Centro", "Choluteca", "0601-1999-03344", "9123-4567");
+    iniciales.push_back(p3);
+
+    Paquete p4;
+    p4.id_seguimiento = "PKG-1002";
+    p4.peso = 2.4;
+    p4.contenido = "Repuestos electronicos";
+    p4.prioridad = 2;
+    p4.fecha_envio = "2026-11-25";
+    p4.estado = REGISTRADO;
+    p4.ciudad_origen = "Tegucigalpa";
+    p4.ciudad_destino = "Danli";
+    p4.punto_entrega = "Sucursal Danli";
+    p4.remitente = Cliente("C-07", "Pedro Ruiz", "Col. Miraflores", "Tegucigalpa", "0801-1989-07788", "9555-6677");
+    p4.destinatario = Cliente("C-08", "Sofia Castro", "Centro", "Danli", "0703-1994-05544", "9444-3322");
+    iniciales.push_back(p4);
+
+    Paquete p5;
+    p5.id_seguimiento = "PKG-1004";
+    p5.peso = 5.1;
+    p5.contenido = "Insumos medicos";
+    p5.prioridad = 1;
+    p5.fecha_envio = "2026-11-26";
+    p5.estado = EN_TRANSITO;
+    p5.ciudad_origen = "San Pedro Sula";
+    p5.ciudad_destino = "Santa Rosa de Copan";
+    p5.punto_entrega = "Clinica Central";
+    p5.remitente = Cliente("C-09", "Clinica Norte", "Av. Circunvalacion", "San Pedro Sula", "0501-1985-09900", "2550-1100");
+    p5.destinatario = Cliente("C-10", "Dr. Ramon Diaz", "Bo. Santa Teresa", "Santa Rosa", "0401-1980-01122", "2662-3344");
+    p5.operador = Operador("OP-101", "Carlos Lopez", "9900-1122", "HND-4521", "SPS -> SRC");
+    iniciales.push_back(p5);
+
+    // Mete cada paquete del vector al arbol
+    for (Paquete p : iniciales) {
+        arbolPaquetes = insertar(arbolPaquetes, p);
+    }
+}
+
+// Guarda los paquetes en un vector en orden ascendente
+void recolectarInorden(Nodo* raiz, vector<Paquete>& lista) {
+    if (raiz == nullptr) return;
+    recolectarInorden(raiz->izquierda, lista);
+    lista.push_back(raiz->dato);
+    recolectarInorden(raiz->derecha, lista);
+}
+
+// Filtra los paquetes segun su estado actual
+vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado) {
+    vector<Paquete> todos;
+    recolectarInorden(raiz, todos);
+
+    vector<Paquete> filtrados;
+    for (Paquete p : todos) {
+        if (p.estado == estado) {
+            filtrados.push_back(p);
+        }
+    }
+    return filtrados;
+}
+
+// Cuenta cuantos paquetes hay en el arbol
+int contarNodos(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    return 1 + contarNodos(raiz->izquierda) + contarNodos(raiz->derecha);
+}
+
+// Cuenta los nodos que no tienen hijos
+int contarHojas(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    if (raiz->izquierda == nullptr && raiz->derecha == nullptr) return 1;
+    return contarHojas(raiz->izquierda) + contarHojas(raiz->derecha);
+}
+
+// Calcula la altura maxima del arbol
+int calcularAltura(Nodo* raiz) {
+    if (raiz == nullptr) return 0;
+    int altIzq = calcularAltura(raiz->izquierda);
+    int altDer = calcularAltura(raiz->derecha);
+    return 1 + (altIzq > altDer ? altIzq : altDer);
+}
+
+// Libera la memoria de todos los nodos
+void liberarArbol(Nodo* raiz) {
+    if (raiz == nullptr) return;
+    liberarArbol(raiz->izquierda);
+    liberarArbol(raiz->derecha);
+    delete raiz;
+}
+
+// Muestra el inventario completo desde el menu
+void mostrarInorden() {
+    cargarPaquetesPrueba();
+    if (arbolPaquetes == nullptr) {
+        cout << "No hay paquetes en el inventario.\n";
+        return;
+    }
+    cout << "\n=== INVENTARIO DE PAQUETES (ORDENADO POR ID) ===\n";
+    mostrarInorden(arbolPaquetes);
+}
+
+// Pide los datos por consola e inserta un paquete nuevo
+void menuInsertarPaquete() {
+    cargarPaquetesPrueba();
+    Paquete p;
+    cout << "\n--- INSERTAR NUEVO PAQUETE ---\n";
+    cout << "ID de seguimiento (ej. PKG-1006): ";
+    cin >> p.id_seguimiento;
+    cin.ignore();
+    cout << "Contenido: ";
+    getline(cin, p.contenido);
+    cout << "Peso (kg): ";
+    while (!(cin >> p.peso) || p.peso <= 0) {
+        // Si el usuario escribe letras o un peso <= 0, limpiamos cin y pedimos de nuevo
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Ingrese un peso valido mayor a 0: ";
+    }
+
+    cout << "Prioridad (1: Alta, 2: Media, 3: Baja): ";
+    while (!(cin >> p.prioridad) || p.prioridad < 1 || p.prioridad > 3) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Ingrese una prioridad valida (1, 2 o 3): ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cout << "Fecha de envio (AAAA-MM-DD): ";
+    getline(cin, p.fecha_envio);
+    cout << "Ciudad origen: ";
+    getline(cin, p.ciudad_origen);
+    cout << "Ciudad destino: ";
+    getline(cin, p.ciudad_destino);
+    cout << "Nombre del remitente: ";
+    getline(cin, p.remitente.nombre);
+    cout << "Nombre del destinatario: ";
+    getline(cin, p.destinatario.nombre);
+    p.estado = REGISTRADO;
+
+    arbolPaquetes = insertar(arbolPaquetes, p);
+    cout << "-> Operacion completada.\n";
+}
+
+// Pide un id y muestra el paquete si existe
+void menuBuscarPaquete() {
+    cargarPaquetesPrueba();
+    string id;
+    cout << "\n--- BUSCAR PAQUETE POR ID ---\n";
+    cout << "Ingrese el ID de seguimiento: ";
+    cin >> id;
+
+    Nodo* encontrado = buscar(arbolPaquetes, id);
+    if (encontrado != nullptr) {
+        imprimirPaquete(encontrado->dato);
+    } else {
+        cout << "El paquete " << id << " no existe en el inventario.\n";
+    }
+}
+
+// Muestra los paquetes entregados y elimina el id elegido
+void menuEliminarPaquete() {
+    cargarPaquetesPrueba();
+    if (arbolPaquetes == nullptr) {
+        cout << "No hay paquetes en el inventario.\n";
+        return;
+    }
+
+    vector<Paquete> entregados = filtrarPorEstado(arbolPaquetes, ENTREGADO);
+    cout << "\n--- PAQUETES ENTREGADOS LISTOS PARA BAJA ---\n";
+    if (entregados.empty()) {
+        cout << "No hay paquetes marcados como ENTREGADO.\n";
+    } else {
+        for (Paquete p : entregados) {
+            cout << " - " << p.id_seguimiento << " (" << p.contenido << ")\n";
+        }
+    }
+
+    string id;
+    cout << "Ingrese el ID del paquete a eliminar del arbol: ";
+    cin >> id;
+
+    if (buscar(arbolPaquetes, id) == nullptr) {
+        cout << "No se encontro el paquete " << id << ".\n";
+        return;
+    }
+
+    arbolPaquetes = eliminar(arbolPaquetes, id);
+    cout << "-> Paquete " << id << " eliminado del inventario.\n";
+}
+
+// Submenu para ver recorridos y datos del arbol
+void menuReportesArbol() {
+    cargarPaquetesPrueba();
+    int op = 0;
+    cout << "\n--- REPORTES Y RECORRIDOS DEL ARBOL ---\n";
+    cout << "1. Recorrido Inorden (ordenado por ID)\n";
+    cout << "2. Recorrido Preorden\n";
+    cout << "3. Recorrido Postorden\n";
+    cout << "4. Estadisticas del arbol (nodos, hojas, altura)\n";
+    cout << "Seleccione una opcion: ";
+    if (!(cin >> op)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << " [Error] Debe ingresar un numero valido.\n";
+        return;
+    }
+
+    if (op == 1) {
+        mostrarInorden(arbolPaquetes);
+    } else if (op == 2) {
+        mostrarPreorden(arbolPaquetes);
+    } else if (op == 3) {
+        mostrarPostorden(arbolPaquetes);
+    } else if (op == 4) {
+        cout << "Total de paquetes (nodos): " << contarNodos(arbolPaquetes) << "\n";
+        cout << "Nodos hoja: " << contarHojas(arbolPaquetes) << "\n";
+        cout << "Altura del arbol: " << calcularAltura(arbolPaquetes) << "\n";
+    } else {
+        cout << "Opcion invalida.\n";
+    }
+}

@@ -14,9 +14,9 @@ string rolToString(RolUsuario rol) {
 void inicializarUsuarios() {
     cargarUsuariosDesdeArchivo();
 
-    // Cuentas por defecto si el archivo está vacío
+    // Cuentas por defecto si el archivo está vacío (admin / admin)
     if (listaUsuarios.empty()) {
-        registrarUsuario("admin", "admin123", "Administrador Principal", ROL_ADMIN);
+        registrarUsuario("admin", "admin", "Administrador Principal", ROL_ADMIN);
         registrarUsuario("carlos", "1234", "Carlos Lopez (Conductor)", ROL_OPERADOR, "OP-101");
         registrarUsuario("mario", "1234", "Mario Gomez (Conductor)", ROL_OPERADOR, "OP-102");
     }

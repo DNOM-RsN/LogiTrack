@@ -1,0 +1,179 @@
+#include "../include/Menu.h"
+#include "../include/GrafoRutas.h"
+#include "../include/Login.h"
+#include "../include/Registro.h"
+#include "../include/inventario.h"
+#include <iostream>
+#include <limits>
+
+using namespace std;
+
+// Helper reutilizable: lee un entero de forma segura.
+// Si el usuario escribe letras por error, limpia cin y vuelve a pedir el dato.
+static int leerOpcionMenu(const string& mensaje) {
+    int valor = 0;
+    cout << mensaje;
+    while (!(cin >> valor)) {
+        cin.clear(); // Restaura el estado valido de cin
+        try {
+        statements
+        } catch (declaration) {
+        
+        }
+        cin.ignore(numeric_limits<streamsize>::max(), '\n'); // Descarta la linea invalida
+        cout << " [Error] Entrada invalida. Ingrese un numero: ";
+    }
+    return valor;
+}
+
+void mostrarMenuPrincipal() {
+    inicializarUsuarios(); // Carga usuarios existentes desde data/usuarios.txt
+    int opcion = 0;
+
+    do {
+        cout << "\n======================================================\n";
+        cout << "            SISTEMA LOGITRACK C++ - MENU              \n";
+        cout << "======================================================\n";
+        cout << " 1. Iniciar Sesion (Personal: Admin / Operador)\n";
+        cout << " 2. Crear / Registrar Nuevo Usuario\n";
+        cout << " 3. Rastrear Paquete (Cliente - Solo con ID de Envio)\n";
+        cout << " 0. Salir del Sistema\n";
+        cout << "------------------------------------------------------\n";
+        opcion = leerOpcionMenu(" Seleccione una opcion: ");
+
+        switch (opcion) {
+            case 1: {
+                Usuario* user = iniciarSesion();
+                if (user != nullptr) {
+                    // Copiamos los datos del usuario antes de entrar al menu,
+                    // asi aunque se registren mas usuarios el puntero no queda invalido.
+                    Usuario usuarioActual = *user;
+                    if (usuarioActual.rol == ROL_ADMIN) {
+                        menuAdmin(usuarioActual);
+                    } else {
+                        menuOperador(usuarioActual);
+                    }
+                }
+                break;
+            }
+            case 2:
+                pantallaRegistrarUsuario();
+                break;
+            case 3:
+                menuRastrearCliente();
+                break;
+            case 0:
+                // Liberamos la memoria dinamica del arbol antes de cerrar el programa
+                liberarArbol(arbolPaquetes);
+                arbolPaquetes = nullptr;
+                cout << "\n Memoria liberada. Gracias por utilizar LogiTrack C++. Saliendo...\n";
+                break;
+            default:
+                cout << "\n [Error] Opcion invalida. Intente de nuevo.\n";
+        }
+    } while (opcion != 0);
+}
+
+void menuRastrearCliente() {
+    cargarPaquetesPrueba(); // Asegura que el inventario inicial este disponible
+
+    string idSeguimiento;
+    cout << "\n======================================================\n";
+    cout << "           PORTAL DE SEGUIMIENTO - CLIENTE           \n";
+    cout << "======================================================\n";
+    cout << " Ingrese su ID de Seguimiento (ej: PKG-1001): ";
+    cin >> idSeguimiento;
+
+    cout << "\n [Consultando en el Arbol de Inventario...]\n";
+    Nodo* encontrado = buscar(arbolPaquetes, idSeguimiento);
+    if (encontrado != nullptr) {
+        mostrarInfoPaquete(encontrado->dato);
+    } else {
+        cout << " [Aviso] No se encontro ningun paquete con el ID '" << idSeguimiento << "'.\n";
+        cout << "======================================================\n";
+    }
+}
+
+void menuAdmin(const Usuario& user) {
+    int op = 0;
+    do {
+        cout << "\n======================================================\n";
+        cout << "         PANEL DE ADMINISTRACION - LOGITRACK          \n";
+        cout << " Administrador: " << user.nombreCompleto << "\n";
+        cout << "======================================================\n";
+        cout << " 1. Insercion de Nuevos Paquetes (Arbol ABB)\n";
+        cout << " 2. Busqueda de Paquetes por ID\n";
+        cout << " 3. Gestion de Rutas y Operadores (Grafos)\n";
+        cout << " 4. Eliminacion de Paquetes Entregados\n";
+        cout << " 5. Generacion de Reportes y Recorridos (In-Orden)\n";
+        cout << " 6. Crear / Registrar Nuevo Usuario\n";
+        cout << " 7. Mostrar Inventario Completo\n";
+        cout << " 0. Cerrar Sesion\n";
+        cout << "------------------------------------------------------\n";
+        op = leerOpcionMenu(" Seleccione una opcion: ");
+
+        switch (op) {
+            case 1: // Modulo 1: Insertar paquete en el Arbol ABB
+                menuInsertarPaquete();
+                break;
+            case 2: // Modulo 1: Buscar paquete por ID
+                menuBuscarPaquete();
+                break;
+            case 3: // Modulo 2: Red de Distribucion y Rutas (Grafos)
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                mostrarMenuRutas();
+                break;
+            case 4: // Modulo 1: Dar de baja paquetes entregados
+                menuEliminarPaquete();
+                break;
+            case 5: // Modulo 1: Recorridos y estadisticas del arbol
+                menuReportesArbol();
+                break;
+            case 6: // Registro de nuevos usuarios
+                pantallaRegistrarUsuario();
+                break;
+            case 7: // Acceso rapido al listado In-Orden
+                mostrarInorden();
+                break;
+            case 0:
+                cout << "\n Cerrando sesion de Administrador...\n";
+                break;
+            default:
+                cout << "\n [Error] Opcion invalida.\n";
+        }
+    } while (op != 0);
+}
+
+void menuOperador(const Usuario& user) {
+    int op = 0;
+    do {
+        cout << "\n======================================================\n";
+        cout << "            PORTAL DE OPERADOR / CONDUCTOR            \n";
+        cout << " Operador: " << user.nombreCompleto << " [ID: " << user.id_operador << "]\n";
+        cout << "======================================================\n";
+        cout << " 1. Ver Mi Ruta Asignada\n";
+        cout << " 2. Ver Paquetes en Mi Unidad\n";
+        cout << " 3. Marcar Paquete como Entregado\n";
+        cout << " 0. Cerrar Sesion\n";
+        cout << "------------------------------------------------------\n";
+        op = leerOpcionMenu(" Seleccione una opcion: ");
+
+        switch (op) {
+            case 1:
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                mostrarMenuRutas();
+                break;
+            case 2:
+                mostrarInorden();
+                break;
+            case 3:
+                cout << "\n [Funcion en integracion con actualizacion de estado...]\n";
+                break;
+            case 0:
+                cout << "\n Cerrando sesion de Operador...\n";
+                break;
+            default:
+                cout << "\n [Error] Opcion invalida.\n";
+        }
+    } while (op != 0);
+}

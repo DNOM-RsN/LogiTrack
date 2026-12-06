@@ -1,4 +1,4 @@
-admin,admin123,Administrador Principal,ADMIN,
+admin,admin,Administrador Principal,ADMIN,
 carlos,1234,Carlos Lopez (Conductor),OPERADOR,OP-101
 mario,1234,Mario Gomez (Conductor),OPERADOR,OP-102
-nuriz,1234,Nuriz Velasquez,OPERADOR,OP-106
+prueba,prueba,prueba,ADMIN,
