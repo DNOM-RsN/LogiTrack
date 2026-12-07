@@ -32,8 +32,10 @@ void mostrarInorden(Nodo* raiz);
 void mostrarPreorden(Nodo* raiz);
 void mostrarPostorden(Nodo* raiz);
 
-// Carga inicial y filtros de paquetes
+// Carga inicial, persistencia en .txt y filtros de paquetes
 void cargarPaquetesPrueba();
+void cargarInventarioDesdeArchivo();
+void guardarInventarioEnArchivo();
 string generarSiguienteIdPaquete();
 void recolectarInorden(Nodo* raiz, vector<Paquete>& lista);
 vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado);

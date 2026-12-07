@@ -283,16 +283,87 @@ void menuOperador(const Usuario& user) {
         op = leerOpcionMenu(" Seleccione una opcion: ");
 
         switch (op) {
-            case 1:
-                cin.ignore(numeric_limits<streamsize>::max(), '\n');
-                mostrarMenuRutas();
+            case 1: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- MIS RUTAS ASIGNADAS (" << user.id_operador << ") ---\n";
+                int total = 0;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador) {
+                        cout << " - " << p.id_seguimiento << " | " << p.ciudad_origen
+                             << " -> " << p.ciudad_destino
+                             << " (" << p.punto_entrega << ") | "
+                             << estadoToString(p.estado) << "\n";
+                        total++;
+                    }
+                }
+                if (total == 0) {
+                    cout << " No tienes rutas asignadas actualmente.\n";
+                }
                 break;
-            case 2:
-                mostrarInorden();
+            }
+            case 2: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- PAQUETES EN MI UNIDAD (" << user.id_operador << ") ---\n";
+                vector<Paquete> mios;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador) {
+                        mios.push_back(p);
+                    }
+                }
+                if (mios.empty()) {
+                    cout << " No tienes paquetes asignados en tu unidad.\n";
+                } else {
+                    imprimirEncabezadoTabla();
+                    for (const Paquete& p : mios) {
+                        imprimirFilaTabla(p);
+                    }
+                    imprimirPieTabla();
+                }
                 break;
-            case 3:
-                cout << "\n [Funcion en integracion con actualizacion de estado...]\n";
+            }
+            case 3: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- MARCAR PAQUETE COMO ENTREGADO ---\n";
+                int pendientes = 0;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador && p.estado != ENTREGADO) {
+                        cout << " - " << p.id_seguimiento << " | " << p.contenido
+                             << " -> " << p.ciudad_destino << "\n";
+                        pendientes++;
+                    }
+                }
+                if (pendientes == 0) {
+                    cout << " No tienes paquetes pendientes por entregar.\n";
+                    break;
+                }
+
+                string id;
+                cout << " Ingrese el ID del paquete a entregar: ";
+                cin >> id;
+
+                Nodo* nodo = buscar(arbolPaquetes, id);
+                if (nodo == nullptr) {
+                    cout << " [Error] No se encontro el paquete '" << id << "'.\n";
+                } else if (nodo->dato.operador.id_operador != user.id_operador) {
+                    cout << " [Error] El paquete '" << id << "' no esta asignado a tu unidad.\n";
+                } else if (nodo->dato.estado == ENTREGADO) {
+                    cout << " [Aviso] El paquete '" << id << "' ya figuraba como ENTREGADO.\n";
+                } else {
+                    nodo->dato.estado = ENTREGADO;
+                    guardarInventarioEnArchivo();
+                    cout << " -> Paquete '" << id << "' marcado como ENTREGADO y guardado en data/paquetes.txt!\n";
+                }
                 break;
+            }
             case 0:
                 cout << "\n Cerrando sesion de Operador...\n";
                 break;
