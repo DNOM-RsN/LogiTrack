@@ -10,6 +10,15 @@ string estadoToString(EstadoPaquete estado) {
     }
 }
 
+string prioridadToString(int prioridad) {
+    switch (prioridad) {
+        case 1:  return "Alta";
+        case 2:  return "Media";
+        case 3:  return "Baja";
+        default: return "Desconocida";
+    }
+}
+
 void mostrarInfoOperador(const Operador& op) {
     cout << " [Operador: " << op.nombre << " | ID: " << op.id_operador 
          << " | Placa: " << op.placa_vehiculo << " | Ruta: " << op.ruta_asignada << "]\n";
@@ -21,7 +30,7 @@ void mostrarInfoPaquete(const Paquete& p) {
     cout << "============================================================\n";
     cout << " Contenido:         " << p.contenido << "\n";
     cout << " Peso:              " << fixed << setprecision(2) << p.peso << " kg\n";
-    cout << " Prioridad:         " << p.prioridad << "\n";
+    cout << " Prioridad:         " << prioridadToString(p.prioridad) << " (" << p.prioridad << ")\n";
     cout << " Fecha de Envio:    " << p.fecha_envio << "\n";
     cout << " Estado Actual:     " << estadoToString(p.estado) << "\n";
     cout << "------------------------------------------------------------\n";

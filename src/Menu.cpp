@@ -135,8 +135,8 @@ static void menuOrdenamiento() {
                     cout << "\n -> Paquetes ordenados por " << campo << " (QuickSort):\n";
                 }
                 for (const Paquete& p : copia) {
-                    cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | Prioridad "
-                         << p.prioridad << " | " << p.fecha_envio << " | " << p.contenido
+                    cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | Prioridad: "
+                         << prioridadToString(p.prioridad) << " | " << p.fecha_envio << " | " << p.contenido
                          << " (" << estadoToString(p.estado) << ")\n";
                 }
             } else if (op == 3) {
