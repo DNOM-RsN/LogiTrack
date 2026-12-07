@@ -789,6 +789,39 @@ void mostrarMenuPrincipal() {
 }
 
 void menuRastrearCliente() {
+<<<<<<< HEAD
+=======
+    cargarPaquetesPrueba(); // Asegura que el inventario inicial este disponible
+
+    string idSeguimiento;
+    cout << "\n======================================================\n";
+    cout << "           PORTAL DE SEGUIMIENTO - CLIENTE           \n";
+    cout << "======================================================\n";
+    cout << " Ingrese su ID de Seguimiento (ej: PKG-1001): ";
+    cin >> idSeguimiento;
+
+    cout << "\n [Consultando en el Arbol de Inventario...]\n";
+    Nodo* encontrado = buscar(arbolPaquetes, idSeguimiento);
+    if (encontrado != nullptr) {
+        mostrarInfoPaquete(encontrado->dato);
+    } else {
+        cout << " [Aviso] No se encontro ningun paquete con el ID '" << idSeguimiento << "'.\n";
+        cout << "======================================================\n";
+    }
+}
+
+// Submenu Modulo 3: Ordenamiento (Burbuja, QuickSort y Comparativa)
+// Pregunta por cual campo ordenar (Modulo 3).
+static CriterioOrden pedirCriterio() {
+    cout << "\n Ordenar por:  1. Peso   2. Prioridad   3. Fecha\n";
+    int c = leerOpcionMenu(" Criterio: ");
+    if (c == 2) return POR_PRIORIDAD;
+    if (c == 3) return POR_FECHA;
+    return POR_PESO;
+}
+
+static void menuOrdenamiento() {
+>>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
     cargarPaquetesPrueba();
 
     const string id = leerCampo("ID de seguimiento (ej. PKG-1001): ");
@@ -799,6 +832,7 @@ void menuRastrearCliente() {
         return;
     }
 
+<<<<<<< HEAD
     const Paquete& paquete = encontrado->dato;
     cout << "\n--- ESTADO DEL ENVÍO ---\n"
          << "ID: " << paquete.id_seguimiento << '\n'
@@ -807,6 +841,104 @@ void menuRastrearCliente() {
     if (!paquete.operador.id_operador.empty()) {
         cout << "Operador: " << paquete.operador.nombre << '\n'
              << "ID operador: " << paquete.operador.id_operador << '\n';
+=======
+    int op = 0;
+    do {
+        cout << "\n--- MODULO 3: ORDENAMIENTO (PESO, PRIORIDAD O FECHA) ---\n";
+        cout << " 1. Ordenar con Metodo Burbuja\n";
+        cout << " 2. Ordenar con QuickSort\n";
+        cout << " 3. Comparar Tiempos (Burbuja vs QuickSort)\n";
+        cout << " 4. Ordenamiento Externo de CSV (data/paquetes.csv)\n";
+        cout << " 5. Comparar Tiempos con 100, 1000 y 10000 registros\n";
+        cout << " 6. Ordenamiento Externo masivo (10000 registros)\n";
+        cout << " 0. Volver\n";
+        op = leerOpcionMenu(" Seleccione una opcion: ");
+
+        if (op >= 1 && op <= 6) {
+            CriterioOrden criterio = pedirCriterio();
+            string campo = nombreCriterio(criterio);
+
+            if (op == 1 || op == 2) {
+                vector<Paquete> copia = lista;
+                if (op == 1) {
+                    ordenarBurbuja(copia, criterio);
+                    cout << "\n -> Paquetes ordenados por " << campo << " (Burbuja):\n";
+                } else {
+                    ordenarQuickSort(copia, criterio);
+                    cout << "\n -> Paquetes ordenados por " << campo << " (QuickSort):\n";
+                }
+                for (const Paquete& p : copia) {
+                    cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | Prioridad: "
+                         << prioridadToString(p.prioridad) << " | " << p.fecha_envio << " | " << p.contenido
+                         << " (" << estadoToString(p.estado) << ")\n";
+                }
+            } else if (op == 3) {
+                cout << "\n -> Comparativa de tiempos sobre " << lista.size()
+                     << " paquetes (por " << campo << "):\n";
+                compararTiempos(lista, criterio);
+            } else if (op == 4 || op == 6) {
+                // Opcion 4: archivo pequeno en bloques de 4.
+                // Opcion 6: archivo de 10000 en bloques de 1000.
+                string entrada = (op == 4) ? "data/paquetes.csv" : "data/paquetes_10000.csv";
+                string salida = (op == 4) ? "data/paquetes_ordenados.csv"
+                                          : "data/paquetes_10000_ordenados.csv";
+                int bloque = (op == 4) ? 4 : 1000;
+
+                cout << "\n -> Ordenando " << entrada << " (maximo " << bloque
+                     << " registros en memoria):\n";
+                if (ordenarArchivoExterno(entrada, salida, bloque, criterio)) {
+                    cout << " -> Archivo maestro ordenado por " << campo << ": '" << salida << "'\n";
+                } else {
+                    cout << "\n [Error] No se pudo ordenar el archivo '" << entrada << "'.\n";
+                }
+            } else if (op == 5) {
+                compararTiemposVolumenes(criterio);
+            }
+        } else if (op != 0) {
+            cout << " [Error] Opcion invalida.\n";
+        }
+    } while (op != 0);
+}
+
+// Submenu Modulo 4: Busqueda de Clientes (Tabla Hash y Busqueda Binaria)
+static void menuBusquedaClientes() {
+    cargarPaquetesPrueba();
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
+
+    TablaHash tabla;
+    vector<Cliente> clientes;
+    for (const Paquete& p : lista) {
+        if (!p.remitente.id_cliente.empty()) {
+            tabla.insertar(p.remitente);
+            clientes.push_back(p.remitente);
+        }
+        if (!p.destinatario.id_cliente.empty()) {
+            tabla.insertar(p.destinatario);
+            clientes.push_back(p.destinatario);
+        }
+    }
+
+    // Ordenamos el vector por id_cliente para poder usar Busqueda Binaria
+    sort(clientes.begin(), clientes.end(),
+         [](const Cliente& a, const Cliente& b) { return a.id_cliente < b.id_cliente; });
+
+    string id;
+    cout << "\n--- MODULO 4: BUSQUEDA DE CLIENTES ---\n";
+    cout << " Ingrese ID de cliente (ej: C-01 a C-10): ";
+    cin >> id;
+
+    Cliente* cHash = tabla.buscar(id);
+    int idxBin = busquedaBinariaCliente(clientes, id);
+
+    if (cHash != nullptr && idxBin != -1) {
+        cout << "\n -> Cliente encontrado (Tabla Hash O(1) y Binaria O(log n)):\n";
+        cout << "  ID:        " << cHash->id_cliente << "\n";
+        cout << "  Nombre:    " << cHash->nombre << "\n";
+        cout << "  Ciudad:    " << cHash->ciudad << "\n";
+        cout << "  Direccion: " << cHash->direccion << "\n";
+        cout << "  Telefono:  " << cHash->telefono << "\n";
+>>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
     } else {
         cout << "Operador: Sin operador asignado\n";
     }
@@ -886,6 +1018,7 @@ void menuAdmin(const Usuario& user) {
 void menuOperador(const Usuario& user) {
     cargarPaquetesPrueba();
 
+<<<<<<< HEAD
     int opcion = 0;
     do {
         cout << "\n======================================================\n"
@@ -941,6 +1074,95 @@ void menuOperador(const Usuario& user) {
             registrarPaqueteOperador(user);
         } else if (opcion != 0) {
             cout << "Opción inválida.\n";
+=======
+        switch (op) {
+            case 1: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- MIS RUTAS ASIGNADAS (" << user.id_operador << ") ---\n";
+                int total = 0;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador) {
+                        cout << " - " << p.id_seguimiento << " | " << p.ciudad_origen
+                             << " -> " << p.ciudad_destino
+                             << " (" << p.punto_entrega << ") | "
+                             << estadoToString(p.estado) << "\n";
+                        total++;
+                    }
+                }
+                if (total == 0) {
+                    cout << " No tienes rutas asignadas actualmente.\n";
+                }
+                break;
+            }
+            case 2: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- PAQUETES EN MI UNIDAD (" << user.id_operador << ") ---\n";
+                vector<Paquete> mios;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador) {
+                        mios.push_back(p);
+                    }
+                }
+                if (mios.empty()) {
+                    cout << " No tienes paquetes asignados en tu unidad.\n";
+                } else {
+                    imprimirEncabezadoTabla();
+                    for (const Paquete& p : mios) {
+                        imprimirFilaTabla(p);
+                    }
+                    imprimirPieTabla();
+                }
+                break;
+            }
+            case 3: {
+                cargarPaquetesPrueba();
+                vector<Paquete> lista;
+                recolectarInorden(arbolPaquetes, lista);
+
+                cout << "\n--- MARCAR PAQUETE COMO ENTREGADO ---\n";
+                int pendientes = 0;
+                for (const Paquete& p : lista) {
+                    if (p.operador.id_operador == user.id_operador && p.estado != ENTREGADO) {
+                        cout << " - " << p.id_seguimiento << " | " << p.contenido
+                             << " -> " << p.ciudad_destino << "\n";
+                        pendientes++;
+                    }
+                }
+                if (pendientes == 0) {
+                    cout << " No tienes paquetes pendientes por entregar.\n";
+                    break;
+                }
+
+                string id;
+                cout << " Ingrese el ID del paquete a entregar: ";
+                cin >> id;
+
+                Nodo* nodo = buscar(arbolPaquetes, id);
+                if (nodo == nullptr) {
+                    cout << " [Error] No se encontro el paquete '" << id << "'.\n";
+                } else if (nodo->dato.operador.id_operador != user.id_operador) {
+                    cout << " [Error] El paquete '" << id << "' no esta asignado a tu unidad.\n";
+                } else if (nodo->dato.estado == ENTREGADO) {
+                    cout << " [Aviso] El paquete '" << id << "' ya figuraba como ENTREGADO.\n";
+                } else {
+                    nodo->dato.estado = ENTREGADO;
+                    guardarInventarioEnArchivo();
+                    cout << " -> Paquete '" << id << "' marcado como ENTREGADO y guardado en data/paquetes.txt!\n";
+                }
+                break;
+            }
+            case 0:
+                cout << "\n Cerrando sesion de Operador...\n";
+                break;
+            default:
+                cout << "\n [Error] Opcion invalida.\n";
+>>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
         }
     } while (opcion != 0);
 }

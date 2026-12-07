@@ -86,9 +86,13 @@ struct Paquete {
 
 // Convierte un estado numérico a texto
 string estadoToString(EstadoPaquete estado);
+<<<<<<< HEAD
 
 // Muestra la ficha completa de un paquete
 void mostrarInfoPaquete(const Paquete& p);
 
 // Muestra la información de un operador
 void mostrarInfoOperador(const Operador& op);
+=======
+string prioridadToString(int prioridad);
+>>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
