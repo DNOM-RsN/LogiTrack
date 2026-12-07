@@ -49,3 +49,4 @@ private:
 };
 
 void mostrarMenuRutas();
+bool seleccionarCiudadDeRed(const std::string& mensaje, std::string& ciudadElegida);

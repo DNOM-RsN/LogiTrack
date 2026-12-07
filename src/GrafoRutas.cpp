@@ -338,3 +338,31 @@ void mostrarMenuRutas() {
         }
     }
 }
+
+// Helper compartido: carga las ciudades de data/red_ciudades.txt, las muestra y devuelve la elegida.
+bool seleccionarCiudadDeRed(const std::string& mensaje, std::string& ciudadElegida) {
+    GrafoRutas grafo;
+    std::string error;
+    if (!grafo.cargarDesdeArchivo("data/red_ciudades.txt", error) ||
+        grafo.obtenerCiudades().empty()) {
+        return false;
+    }
+
+    const auto& ciudades = grafo.obtenerCiudades();
+    std::cout << "\n--- CIUDADES DISPONIBLES EN LA RED ---\n";
+    for (std::size_t i = 0; i < ciudades.size(); ++i) {
+        std::cout << " " << (i + 1) << ". " << ciudades[i] << '\n';
+    }
+
+    int numero = 0;
+    std::cout << mensaje;
+    while (!(std::cin >> numero) || numero < 1 || numero > static_cast<int>(ciudades.size())) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    ciudadElegida = ciudades[numero - 1];
+    return true;
+}

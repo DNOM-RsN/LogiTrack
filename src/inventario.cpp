@@ -554,39 +554,16 @@ void menuInsertarPaquete() {
     cout << "Fecha de envio (AAAA-MM-DD): ";
     getline(cin, p.fecha_envio);
 
-    GrafoRutas grafo;
-    string errorRed;
-    if (grafo.cargarDesdeArchivo("data/red_ciudades.txt", errorRed) &&
-        !grafo.obtenerCiudades().empty()) {
-        const vector<string>& ciudades = grafo.obtenerCiudades();
-        cout << "\n--- CIUDADES DISPONIBLES EN LA RED ---\n";
-        for (size_t i = 0; i < ciudades.size(); i++) {
-            cout << " " << (i + 1) << ". " << ciudades[i] << "\n";
-        }
-
-        int numOrigen = 0, numDestino = 0;
-        cout << "Seleccione numero de ciudad origen: ";
-        while (!(cin >> numOrigen) || numOrigen < 1 || numOrigen > static_cast<int>(ciudades.size())) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
-        }
-
-        cout << "Seleccione numero de ciudad destino: ";
-        while (!(cin >> numDestino) || numDestino < 1 || numDestino > static_cast<int>(ciudades.size())) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
-        }
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-        p.ciudad_origen = ciudades[numOrigen - 1];
-        p.ciudad_destino = ciudades[numDestino - 1];
-
-        const auto ruta = grafo.dijkstra(p.ciudad_origen, p.ciudad_destino, GrafoRutas::Criterio::Costo);
-        if (!ruta.ciudades.empty()) {
-            cout << " -> Ruta optima (" << ruta.distanciaTotal << " km) | Costo estimado: L "
-                 << fixed << setprecision(2) << ruta.costoTotal << "\n";
+    if (seleccionarCiudadDeRed("Seleccione numero de ciudad origen: ", p.ciudad_origen) &&
+        seleccionarCiudadDeRed("Seleccione numero de ciudad destino: ", p.ciudad_destino)) {
+        GrafoRutas grafo;
+        string errorRed;
+        if (grafo.cargarDesdeArchivo("data/red_ciudades.txt", errorRed)) {
+            const auto ruta = grafo.dijkstra(p.ciudad_origen, p.ciudad_destino, GrafoRutas::Criterio::Costo);
+            if (!ruta.ciudades.empty()) {
+                cout << " -> Ruta optima (" << ruta.distanciaTotal << " km) | Costo estimado: L "
+                     << fixed << setprecision(2) << ruta.costoTotal << "\n";
+            }
         }
     } else {
         cout << "Ciudad origen: ";
