@@ -1,5 +1,6 @@
 #include "../include/inventario.h"
 #include "../include/GrafoRutas.h"
+#include "../include/TablaHash.h"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -455,6 +456,49 @@ void mostrarInorden() {
     imprimirPieTabla();
 }
 
+// Helper: elimina espacios sobrantes al inicio y al final de un texto
+static string recortarEspacios(const string& texto) {
+    size_t inicio = texto.find_first_not_of(" \t\r\n");
+    if (inicio == string::npos) return "";
+    size_t fin = texto.find_last_not_of(" \t\r\n");
+    return texto.substr(inicio, fin - inicio + 1);
+}
+
+// Helper: busca por identidad/telefono en la Tabla Hash; si es nuevo, genera ID y lo guarda en data/clientes.txt
+static void registrarOVincularCliente(
+    Cliente& c,
+    char tipo,
+    vector<Cliente>& clientes,
+    TablaHash& tabla) {
+
+    c.nombre = recortarEspacios(c.nombre);
+    c.cedula = recortarEspacios(c.cedula);
+    c.telefono = recortarEspacios(c.telefono);
+    c.direccion = recortarEspacios(c.direccion);
+
+    Cliente* existente = nullptr;
+    if (!c.cedula.empty()) {
+        existente = tabla.buscar(c.cedula);
+    }
+    if (existente == nullptr && !c.telefono.empty()) {
+        existente = tabla.buscar(c.telefono);
+    }
+
+    if (existente != nullptr) {
+        c.id_cliente = existente->id_cliente;
+        cout << " -> Cliente ya registrado, vinculado con ID: " << c.id_cliente << "\n";
+        return;
+    }
+
+    c.id_cliente = generarSiguienteIdCliente(clientes, tipo);
+    clientes.push_back(c);
+    tabla.insertar(c);
+    if (!c.cedula.empty()) tabla.insertarPorClave(c.cedula, c);
+    if (!c.telefono.empty()) tabla.insertarPorClave(c.telefono, c);
+    guardarClienteEnArchivo(c, "data/clientes.txt");
+    cout << " -> Nuevo cliente guardado en data/clientes.txt con ID: " << c.id_cliente << "\n";
+}
+
 // Genera automaticamente el siguiente ID de seguimiento ("PKG-XXXX")
 string generarSiguienteIdPaquete() {
     int numeroMayor = 1000;
@@ -571,6 +615,17 @@ void menuInsertarPaquete() {
     getline(cin, p.punto_entrega);
     p.destinatario.direccion = p.punto_entrega;
     p.destinatario.ciudad = p.ciudad_destino;
+
+    // Sincronizar remitente y destinatario con data/clientes.txt y TablaHash
+    vector<Cliente> clientes = cargarClientesDesdeArchivo("data/clientes.txt");
+    TablaHash tablaClientes;
+    for (const Cliente& c : clientes) {
+        tablaClientes.insertar(c);
+        if (!c.cedula.empty()) tablaClientes.insertarPorClave(c.cedula, c);
+        if (!c.telefono.empty()) tablaClientes.insertarPorClave(c.telefono, c);
+    }
+    registrarOVincularCliente(p.remitente, 'R', clientes, tablaClientes);
+    registrarOVincularCliente(p.destinatario, 'D', clientes, tablaClientes);
 
     Operador opElegido;
     if (seleccionarOperador(opElegido)) {
