@@ -551,10 +551,26 @@ void menuInsertarPaquete() {
         getline(cin, p.ciudad_destino);
     }
 
+    cout << "\n--- DATOS DEL REMITENTE (QUIEN ENVIA) ---\n";
     cout << "Nombre del remitente: ";
     getline(cin, p.remitente.nombre);
+    cout << "Numero de identidad del remitente: ";
+    getline(cin, p.remitente.cedula);
+    cout << "Telefono del remitente: ";
+    getline(cin, p.remitente.telefono);
+    p.remitente.ciudad = p.ciudad_origen;
+
+    cout << "\n--- DATOS DEL DESTINATARIO (QUIEN RECIBE) ---\n";
     cout << "Nombre del destinatario: ";
     getline(cin, p.destinatario.nombre);
+    cout << "Numero de identidad del destinatario: ";
+    getline(cin, p.destinatario.cedula);
+    cout << "Telefono del destinatario: ";
+    getline(cin, p.destinatario.telefono);
+    cout << "Direccion / Punto de entrega: ";
+    getline(cin, p.punto_entrega);
+    p.destinatario.direccion = p.punto_entrega;
+    p.destinatario.ciudad = p.ciudad_destino;
 
     Operador opElegido;
     if (seleccionarOperador(opElegido)) {
