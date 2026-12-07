@@ -1,4 +1,6 @@
 #include "../include/inventario.h"
+#include "../include/GrafoRutas.h"
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -7,9 +9,10 @@
 
 using namespace std;
 
-// Raiz del arbol y bandera para cargar los datos iniciales una sola vez
+// Raiz del arbol, ruta del archivo .txt y bandera de carga inicial
 Nodo* arbolPaquetes = nullptr;
 bool inventarioCargado = false;
+const string RUTA_PAQUETES = "data/paquetes.txt";
 
 // Crea un nodo nuevo con los datos del paquete (pasado por referencia constante)
 Nodo* crearNodo(const Paquete& p) {
@@ -170,92 +173,115 @@ void mostrarPostorden(Nodo* raiz) {
     imprimirFilaTabla(raiz->dato);
 }
 
-// Carga algunos paquetes iniciales de prueba usando un vector
+// Carga los paquetes unicamente desde el archivo data/paquetes.txt
 void cargarPaquetesPrueba() {
     if (inventarioCargado == true) {
         return;
     }
     inventarioCargado = true;
 
-    vector<Paquete> iniciales;
+    cargarInventarioDesdeArchivo();
+}
 
-    Paquete p1;
-    p1.id_seguimiento = "PKG-1003";
-    p1.peso = 3.5;
-    p1.contenido = "Laptop y cargador";
-    p1.prioridad = 1;
-    p1.fecha_envio = "2026-11-25";
-    p1.estado = EN_TRANSITO;
-    p1.ciudad_origen = "San Pedro Sula";
-    p1.ciudad_destino = "Tegucigalpa";
-    p1.punto_entrega = "Sucursal Centro TGU";
-    p1.remitente = Cliente("C-01", "Carlos Lopez", "Bo. Rio de Piedras", "San Pedro Sula", "0501-1995-00123", "9988-1122");
-    p1.destinatario = Cliente("C-02", "Ana Martinez", "Col. Kennedy", "Tegucigalpa", "0801-1998-04567", "8877-3344");
-    p1.operador = Operador("OP-101", "Carlos Lopez", "9900-1122", "HND-4521", "SPS -> TGU");
-    iniciales.push_back(p1);
+// Guarda todos los paquetes del arbol en data/paquetes.txt (separados por '|')
+void guardarInventarioEnArchivo() {
+    ofstream archivo(RUTA_PAQUETES);
+    if (!archivo.is_open()) {
+        return;
+    }
 
-    Paquete p2;
-    p2.id_seguimiento = "PKG-1001";
-    p2.peso = 1.2;
-    p2.contenido = "Documentos legales";
-    p2.prioridad = 1;
-    p2.fecha_envio = "2026-11-24";
-    p2.estado = ENTREGADO;
-    p2.ciudad_origen = "La Ceiba";
-    p2.ciudad_destino = "Tegucigalpa";
-    p2.punto_entrega = "Sucursal Boulevard Morazan";
-    p2.remitente = Cliente("C-03", "Maria Gomez", "Centro", "La Ceiba", "0101-1992-01234", "9911-2233");
-    p2.destinatario = Cliente("C-04", "Jose Perez", "Col. Palmira", "Tegucigalpa", "0801-1990-09876", "3344-5566");
-    p2.operador = Operador("OP-102", "Mario Gomez", "9811-2233", "HND-7788", "LCE -> TGU");
-    iniciales.push_back(p2);
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
 
-    Paquete p3;
-    p3.id_seguimiento = "PKG-1005";
-    p3.peso = 8.0;
-    p3.contenido = "Ropa y calzado";
-    p3.prioridad = 3;
-    p3.fecha_envio = "2026-11-26";
-    p3.estado = REGISTRADO;
-    p3.ciudad_origen = "Comayagua";
-    p3.ciudad_destino = "Choluteca";
-    p3.punto_entrega = "Sucursal Sur";
-    p3.remitente = Cliente("C-05", "Luis Mejia", "Bo. Abajo", "Comayagua", "0301-1996-02211", "9876-5432");
-    p3.destinatario = Cliente("C-06", "Elena Torres", "Bo. El Centro", "Choluteca", "0601-1999-03344", "9123-4567");
-    iniciales.push_back(p3);
+    for (const Paquete& p : lista) {
+        archivo << p.id_seguimiento << "|"
+                << p.peso << "|"
+                << p.contenido << "|"
+                << p.prioridad << "|"
+                << p.fecha_envio << "|"
+                << static_cast<int>(p.estado) << "|"
+                << p.ciudad_origen << "|"
+                << p.ciudad_destino << "|"
+                << p.punto_entrega << "|"
+                << p.remitente.id_cliente << "|"
+                << p.remitente.nombre << "|"
+                << p.remitente.direccion << "|"
+                << p.remitente.ciudad << "|"
+                << p.remitente.cedula << "|"
+                << p.remitente.telefono << "|"
+                << p.destinatario.id_cliente << "|"
+                << p.destinatario.nombre << "|"
+                << p.destinatario.direccion << "|"
+                << p.destinatario.ciudad << "|"
+                << p.destinatario.cedula << "|"
+                << p.destinatario.telefono << "|"
+                << p.operador.id_operador << "|"
+                << p.operador.nombre << "|"
+                << p.operador.telefono << "|"
+                << p.operador.placa_vehiculo << "|"
+                << p.operador.ruta_asignada << "\n";
+    }
+    archivo.close();
+}
 
-    Paquete p4;
-    p4.id_seguimiento = "PKG-1002";
-    p4.peso = 2.4;
-    p4.contenido = "Repuestos electronicos";
-    p4.prioridad = 2;
-    p4.fecha_envio = "2026-11-25";
-    p4.estado = REGISTRADO;
-    p4.ciudad_origen = "Tegucigalpa";
-    p4.ciudad_destino = "Danli";
-    p4.punto_entrega = "Sucursal Danli";
-    p4.remitente = Cliente("C-07", "Pedro Ruiz", "Col. Miraflores", "Tegucigalpa", "0801-1989-07788", "9555-6677");
-    p4.destinatario = Cliente("C-08", "Sofia Castro", "Centro", "Danli", "0703-1994-05544", "9444-3322");
-    iniciales.push_back(p4);
+// Carga los paquetes guardados desde data/paquetes.txt hacia el arbol ABB
+void cargarInventarioDesdeArchivo() {
+    ifstream archivo(RUTA_PAQUETES);
+    if (!archivo.is_open()) {
+        return;
+    }
 
-    Paquete p5;
-    p5.id_seguimiento = "PKG-1004";
-    p5.peso = 5.1;
-    p5.contenido = "Insumos medicos";
-    p5.prioridad = 1;
-    p5.fecha_envio = "2026-11-26";
-    p5.estado = EN_TRANSITO;
-    p5.ciudad_origen = "San Pedro Sula";
-    p5.ciudad_destino = "Santa Rosa de Copan";
-    p5.punto_entrega = "Clinica Central";
-    p5.remitente = Cliente("C-09", "Clinica Norte", "Av. Circunvalacion", "San Pedro Sula", "0501-1985-09900", "2550-1100");
-    p5.destinatario = Cliente("C-10", "Dr. Ramon Diaz", "Bo. Santa Teresa", "Santa Rosa", "0401-1980-01122", "2662-3344");
-    p5.operador = Operador("OP-101", "Carlos Lopez", "9900-1122", "HND-4521", "SPS -> SRC");
-    iniciales.push_back(p5);
+    string linea;
+    while (getline(archivo, linea)) {
+        if (linea.empty()) continue;
 
-    // Mete cada paquete del vector al arbol
-    for (Paquete p : iniciales) {
+        stringstream ss(linea);
+        string pesoStr, prioStr, estadoStr;
+        Paquete p;
+
+        if (!getline(ss, p.id_seguimiento, '|')) continue;
+        if (!getline(ss, pesoStr, '|')) continue;
+        if (!getline(ss, p.contenido, '|')) continue;
+        if (!getline(ss, prioStr, '|')) continue;
+        if (!getline(ss, p.fecha_envio, '|')) continue;
+        if (!getline(ss, estadoStr, '|')) continue;
+        getline(ss, p.ciudad_origen, '|');
+        getline(ss, p.ciudad_destino, '|');
+        getline(ss, p.punto_entrega, '|');
+        getline(ss, p.remitente.id_cliente, '|');
+        getline(ss, p.remitente.nombre, '|');
+        getline(ss, p.remitente.direccion, '|');
+        getline(ss, p.remitente.ciudad, '|');
+        getline(ss, p.remitente.cedula, '|');
+        getline(ss, p.remitente.telefono, '|');
+        getline(ss, p.destinatario.id_cliente, '|');
+        getline(ss, p.destinatario.nombre, '|');
+        getline(ss, p.destinatario.direccion, '|');
+        getline(ss, p.destinatario.ciudad, '|');
+        getline(ss, p.destinatario.cedula, '|');
+        getline(ss, p.destinatario.telefono, '|');
+        getline(ss, p.operador.id_operador, '|');
+        getline(ss, p.operador.nombre, '|');
+        getline(ss, p.operador.telefono, '|');
+        getline(ss, p.operador.placa_vehiculo, '|');
+        getline(ss, p.operador.ruta_asignada, '|');
+
+        try {
+            p.peso = stod(pesoStr);
+            p.prioridad = stoi(prioStr);
+            int est = stoi(estadoStr);
+            if (est >= REGISTRADO && est <= ENTREGADO) {
+                p.estado = static_cast<EstadoPaquete>(est);
+            } else {
+                p.estado = REGISTRADO;
+            }
+        } catch (...) {
+            continue;
+        }
+
         arbolPaquetes = insertar(arbolPaquetes, p);
     }
+    archivo.close();
 }
 
 // Guarda los paquetes en un vector en orden ascendente
@@ -376,10 +402,48 @@ void menuInsertarPaquete() {
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Fecha de envio (AAAA-MM-DD): ";
     getline(cin, p.fecha_envio);
-    cout << "Ciudad origen: ";
-    getline(cin, p.ciudad_origen);
-    cout << "Ciudad destino: ";
-    getline(cin, p.ciudad_destino);
+
+    GrafoRutas grafo;
+    string errorRed;
+    if (grafo.cargarDesdeArchivo("data/red_ciudades.txt", errorRed) &&
+        !grafo.obtenerCiudades().empty()) {
+        const vector<string>& ciudades = grafo.obtenerCiudades();
+        cout << "\n--- CIUDADES DISPONIBLES EN LA RED ---\n";
+        for (size_t i = 0; i < ciudades.size(); i++) {
+            cout << " " << (i + 1) << ". " << ciudades[i] << "\n";
+        }
+
+        int numOrigen = 0, numDestino = 0;
+        cout << "Seleccione numero de ciudad origen: ";
+        while (!(cin >> numOrigen) || numOrigen < 1 || numOrigen > static_cast<int>(ciudades.size())) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
+        }
+
+        cout << "Seleccione numero de ciudad destino: ";
+        while (!(cin >> numDestino) || numDestino < 1 || numDestino > static_cast<int>(ciudades.size())) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
+        }
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        p.ciudad_origen = ciudades[numOrigen - 1];
+        p.ciudad_destino = ciudades[numDestino - 1];
+
+        const auto ruta = grafo.dijkstra(p.ciudad_origen, p.ciudad_destino, GrafoRutas::Criterio::Costo);
+        if (!ruta.ciudades.empty()) {
+            cout << " -> Ruta optima (" << ruta.distanciaTotal << " km) | Costo estimado: L "
+                 << fixed << setprecision(2) << ruta.costoTotal << "\n";
+        }
+    } else {
+        cout << "Ciudad origen: ";
+        getline(cin, p.ciudad_origen);
+        cout << "Ciudad destino: ";
+        getline(cin, p.ciudad_destino);
+    }
+
     cout << "Nombre del remitente: ";
     getline(cin, p.remitente.nombre);
     cout << "Nombre del destinatario: ";
@@ -387,7 +451,8 @@ void menuInsertarPaquete() {
     p.estado = REGISTRADO;
 
     arbolPaquetes = insertar(arbolPaquetes, p);
-    cout << "-> Operacion completada.\n";
+    guardarInventarioEnArchivo();
+    cout << "-> Operacion completada y guardada en " << RUTA_PAQUETES << ".\n";
 }
 
 // Pide un id y muestra el paquete si existe
@@ -444,7 +509,8 @@ void menuEliminarPaquete() {
     }
 
     arbolPaquetes = eliminar(arbolPaquetes, id);
-    cout << "-> Paquete " << id << " eliminado del inventario.\n";
+    guardarInventarioEnArchivo();
+    cout << "-> Paquete " << id << " eliminado del inventario y actualizado en " << RUTA_PAQUETES << ".\n";
 }
 
 // Submenu para ver recorridos y datos del arbol
