@@ -90,6 +90,15 @@ void menuRastrearCliente() {
 }
 
 // Submenu Modulo 3: Ordenamiento (Burbuja, QuickSort y Comparativa)
+// Pregunta por cual campo ordenar (Modulo 3).
+static CriterioOrden pedirCriterio() {
+    cout << "\n Ordenar por:  1. Peso   2. Prioridad   3. Fecha\n";
+    int c = leerOpcionMenu(" Criterio: ");
+    if (c == 2) return POR_PRIORIDAD;
+    if (c == 3) return POR_FECHA;
+    return POR_PESO;
+}
+
 static void menuOrdenamiento() {
     cargarPaquetesPrueba();
     vector<Paquete> lista;
@@ -102,29 +111,56 @@ static void menuOrdenamiento() {
 
     int op = 0;
     do {
-        cout << "\n--- MODULO 3: ORDENAMIENTO POR PESO ---\n";
+        cout << "\n--- MODULO 3: ORDENAMIENTO (PESO, PRIORIDAD O FECHA) ---\n";
         cout << " 1. Ordenar con Metodo Burbuja\n";
         cout << " 2. Ordenar con QuickSort\n";
         cout << " 3. Comparar Tiempos (Burbuja vs QuickSort)\n";
+        cout << " 4. Ordenamiento Externo de CSV (data/paquetes.csv)\n";
+        cout << " 5. Comparar Tiempos con 100, 1000 y 10000 registros\n";
+        cout << " 6. Ordenamiento Externo masivo (10000 registros)\n";
         cout << " 0. Volver\n";
         op = leerOpcionMenu(" Seleccione una opcion: ");
 
-        if (op == 1 || op == 2) {
-            vector<Paquete> copia = lista;
-            if (op == 1) {
-                ordenarBurbuja(copia);
-                cout << "\n -> Paquetes ordenados por peso (Burbuja):\n";
-            } else {
-                ordenarQuickSort(copia);
-                cout << "\n -> Paquetes ordenados por peso (QuickSort):\n";
+        if (op >= 1 && op <= 6) {
+            CriterioOrden criterio = pedirCriterio();
+            string campo = nombreCriterio(criterio);
+
+            if (op == 1 || op == 2) {
+                vector<Paquete> copia = lista;
+                if (op == 1) {
+                    ordenarBurbuja(copia, criterio);
+                    cout << "\n -> Paquetes ordenados por " << campo << " (Burbuja):\n";
+                } else {
+                    ordenarQuickSort(copia, criterio);
+                    cout << "\n -> Paquetes ordenados por " << campo << " (QuickSort):\n";
+                }
+                for (const Paquete& p : copia) {
+                    cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | Prioridad "
+                         << p.prioridad << " | " << p.fecha_envio << " | " << p.contenido
+                         << " (" << estadoToString(p.estado) << ")\n";
+                }
+            } else if (op == 3) {
+                cout << "\n -> Comparativa de tiempos sobre " << lista.size()
+                     << " paquetes (por " << campo << "):\n";
+                compararTiempos(lista, criterio);
+            } else if (op == 4 || op == 6) {
+                // Opcion 4: archivo pequeno en bloques de 4.
+                // Opcion 6: archivo de 10000 en bloques de 1000.
+                string entrada = (op == 4) ? "data/paquetes.csv" : "data/paquetes_10000.csv";
+                string salida = (op == 4) ? "data/paquetes_ordenados.csv"
+                                          : "data/paquetes_10000_ordenados.csv";
+                int bloque = (op == 4) ? 4 : 1000;
+
+                cout << "\n -> Ordenando " << entrada << " (maximo " << bloque
+                     << " registros en memoria):\n";
+                if (ordenarArchivoExterno(entrada, salida, bloque, criterio)) {
+                    cout << " -> Archivo maestro ordenado por " << campo << ": '" << salida << "'\n";
+                } else {
+                    cout << "\n [Error] No se pudo ordenar el archivo '" << entrada << "'.\n";
+                }
+            } else if (op == 5) {
+                compararTiemposVolumenes(criterio);
             }
-            for (const Paquete& p : copia) {
-                cout << "  - " << p.id_seguimiento << " | " << p.peso << " kg | "
-                     << p.contenido << " (" << estadoToString(p.estado) << ")\n";
-            }
-        } else if (op == 3) {
-            cout << "\n -> Comparativa de tiempos sobre " << lista.size() << " paquetes:\n";
-            compararTiempos(lista);
         } else if (op != 0) {
             cout << " [Error] Opcion invalida.\n";
         }
