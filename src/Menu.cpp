@@ -167,47 +167,98 @@ static void menuOrdenamiento() {
     } while (op != 0);
 }
 
-// Submenu Modulo 4: Busqueda de Clientes (Tabla Hash y Busqueda Binaria)
+// Submenu Modulo 4: Busqueda de Clientes (Tabla Hash O(1) y Busqueda Binaria O(log n))
 static void menuBusquedaClientes() {
-    cargarPaquetesPrueba();
-    vector<Paquete> lista;
-    recolectarInorden(arbolPaquetes, lista);
+    int op = 0;
+    do {
+        vector<Cliente> clientes = cargarClientesDesdeArchivo("data/clientes.txt");
 
-    TablaHash tabla;
-    vector<Cliente> clientes;
-    for (const Paquete& p : lista) {
-        if (!p.remitente.id_cliente.empty()) {
-            tabla.insertar(p.remitente);
-            clientes.push_back(p.remitente);
+        TablaHash tabla;
+        for (const Cliente& c : clientes) {
+            tabla.insertar(c); // Indexa por id_cliente
+            if (!c.cedula.empty()) {
+                tabla.insertarPorClave(c.cedula, c); // Indexa por identidad
+            }
+            if (!c.telefono.empty()) {
+                tabla.insertarPorClave(c.telefono, c); // Indexa por telefono
+            }
         }
-        if (!p.destinatario.id_cliente.empty()) {
-            tabla.insertar(p.destinatario);
-            clientes.push_back(p.destinatario);
+
+        cout << "\n--- MODULO 4: CLIENTES (TABLA HASH Y BUSQUEDA BINARIA) ---\n";
+        cout << " 1. Buscar Cliente (por ID, Identidad o Telefono)\n";
+        cout << " 2. Registrar Nuevo Cliente (en data/clientes.txt)\n";
+        cout << " 3. Listar Clientes Registrados (" << clientes.size() << ")\n";
+        cout << " 0. Volver\n";
+        op = leerOpcionMenu(" Seleccione una opcion: ");
+
+        if (op == 1) {
+            if (clientes.empty()) {
+                cout << "\n [Aviso] No hay clientes registrados en data/clientes.txt.\n";
+                continue;
+            }
+
+            // Ordenamos copia por id_cliente para verificar tambien con Busqueda Binaria
+            vector<Cliente> ordenados = clientes;
+            sort(ordenados.begin(), ordenados.end(),
+                 [](const Cliente& a, const Cliente& b) { return a.id_cliente < b.id_cliente; });
+
+            string clave;
+            cout << " Ingrese ID (ej: CLI-R-0013), Identidad o Telefono: ";
+            cin >> clave;
+
+            Cliente* cHash = tabla.buscar(clave);
+            int idxBin = busquedaBinariaCliente(ordenados, clave);
+
+            if (cHash != nullptr) {
+                cout << "\n -> Cliente encontrado (Tabla Hash O(1))";
+                if (idxBin != -1) {
+                    cout << " [Posicion Binaria: " << idxBin << "]";
+                }
+                cout << ":\n";
+                cout << "  ID:        " << cHash->id_cliente << "\n";
+                cout << "  Nombre:    " << cHash->nombre << "\n";
+                cout << "  Identidad: " << (cHash->cedula.empty() ? "N/D" : cHash->cedula) << "\n";
+                cout << "  Telefono:  " << cHash->telefono << "\n";
+                cout << "  Ciudad:    " << cHash->ciudad << "\n";
+                cout << "  Direccion: " << cHash->direccion << "\n";
+            } else {
+                cout << "\n [Aviso] No se encontro ningun cliente con '" << clave << "'.\n";
+            }
+        } else if (op == 2) {
+            int tipo = leerOpcionMenu(" Tipo de cliente (1: Remitente, 2: Destinatario): ");
+            char letraTipo = (tipo == 2) ? 'D' : 'R';
+
+            Cliente nuevo;
+            nuevo.id_cliente = generarSiguienteIdCliente(clientes, letraTipo);
+            cout << " -> ID de cliente asignado automaticamente: " << nuevo.id_cliente << "\n";
+
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << " Nombre completo: ";
+            getline(cin, nuevo.nombre);
+            cout << " Numero de identidad: ";
+            getline(cin, nuevo.cedula);
+            cout << " Telefono: ";
+            getline(cin, nuevo.telefono);
+            cout << " Ciudad: ";
+            getline(cin, nuevo.ciudad);
+            cout << " Direccion: ";
+            getline(cin, nuevo.direccion);
+
+            if (guardarClienteEnArchivo(nuevo, "data/clientes.txt")) {
+                cout << "\n -> Cliente guardado exitosamente en data/clientes.txt!\n";
+            } else {
+                cout << "\n [Error] No se pudo guardar en data/clientes.txt.\n";
+            }
+        } else if (op == 3) {
+            cout << "\n--- CLIENTES REGISTRADOS (data/clientes.txt) ---\n";
+            for (const Cliente& c : clientes) {
+                cout << " - " << c.id_cliente << " | " << c.nombre
+                     << " | Tel: " << c.telefono << " | " << c.ciudad << "\n";
+            }
+        } else if (op != 0) {
+            cout << " [Error] Opcion invalida.\n";
         }
-    }
-
-    // Ordenamos el vector por id_cliente para poder usar Busqueda Binaria
-    sort(clientes.begin(), clientes.end(),
-         [](const Cliente& a, const Cliente& b) { return a.id_cliente < b.id_cliente; });
-
-    string id;
-    cout << "\n--- MODULO 4: BUSQUEDA DE CLIENTES ---\n";
-    cout << " Ingrese ID de cliente (ej: C-01 a C-10): ";
-    cin >> id;
-
-    Cliente* cHash = tabla.buscar(id);
-    int idxBin = busquedaBinariaCliente(clientes, id);
-
-    if (cHash != nullptr && idxBin != -1) {
-        cout << "\n -> Cliente encontrado (Tabla Hash O(1) y Binaria O(log n)):\n";
-        cout << "  ID:        " << cHash->id_cliente << "\n";
-        cout << "  Nombre:    " << cHash->nombre << "\n";
-        cout << "  Ciudad:    " << cHash->ciudad << "\n";
-        cout << "  Direccion: " << cHash->direccion << "\n";
-        cout << "  Telefono:  " << cHash->telefono << "\n";
-    } else {
-        cout << "\n [Aviso] No se encontro ningun cliente con ID '" << id << "'.\n";
-    }
+    } while (op != 0);
 }
 
 void menuAdmin(const Usuario& user) {
