@@ -1,0 +1,25 @@
+CLI-R-0013|Carlos Lopez|Bo Rio de Piedras|San Pedro Sula||99881122
+CLI-D-0013|Ana Martinez|Col Kennedy|Tegucigalpa||88773344
+CLI-R-0014|Maria Gomez|Barrio Centro|La Ceiba||99112233
+CLI-D-0014|Jose Perez|Col Palmira|Tegucigalpa||33445566
+CLI-R-0015|Luis Mejia|Barrio Abajo|Comayagua||98765432
+CLI-D-0015|Elena Torres|Barrio El Centro|Choluteca||91234567
+CLI-R-0016|Pedro Ruiz|Col Miraflores|Tegucigalpa||95556677
+CLI-D-0016|Sofia Castro|Barrio Centro|Danli||94443322
+CLI-R-0017|Clinica Norte|Av Circunvalacion|San Pedro Sula||25501100
+CLI-D-0017|Ramon Diaz|Barrio Santa Teresa|Santa Rosa de Copan||26623344
+CLI-R-0018|Patricia Flores|Col Kennedy|Tegucigalpa||22334455
+CLI-D-0018|Oscar Rivera|Barrio El Centro|La Ceiba||55667788
+CLI-R-0019|Andrea Paz|Barrio Guamilito|San Pedro Sula||66778899
+CLI-D-0019|David Reyes|Col El Sauce|La Ceiba||77889900
+CLI-R-0020|Gloria Cruz|Barrio Arriba|Comayagua||88990011
+CLI-D-0020|Raul Soto|Col Alameda|Tegucigalpa||99001122
+CLI-R-0021|Esteban Mena|Barrio Ingles|La Ceiba||11223344
+CLI-D-0021|Paola Diaz|Barrio Centro|Comayagua||22334456
+CLI-R-0022|Teresa Nuñez|Barrio El Centro|La Ceiba||33445567
+CLI-D-0022|Marco Pineda|Barrio Centro|Tela||44556678
+CLI-R-0023|Julia Santos|Col Palmira|Tegucigalpa||55667789
+CLI-D-0023|Kevin Aguilar|Barrio Centro|Tela||66778890
+CLI-R-00013|Carlos Lopez|Bo Rio de Piedras|San Pedro Sula||99881122
+CLI-R-00024|Luis Hernandez|Col Palmira|San Pedro Sula|0101205550155|96528563
+CLI-D-00024|Ramon Lara|Banco Central|Tegucigalpa|465466666666|99856633

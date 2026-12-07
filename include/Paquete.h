@@ -1,71 +1,94 @@
 #pragma once
+
+// Entrada y salida por consola: cout, cin
 #include <iostream>
+
+// Manejo de texto: string
 #include <string>
 
 using namespace std;
 
-// 1. Estados posibles del paquete
+// Estados posibles de un paquete
 enum EstadoPaquete {
-  REGISTRADO,  // En bodega
-  EN_TRANSITO, // Con el operador en ruta
-  ENTREGADO    // Entregado al destinatario
+    REGISTRADO,
+    EN_TRANSITO,
+    ENTREGADO
 };
 
-// 2. Estructura del Operador Logístico / Conductor
+// Datos de una persona que maneja logística
 struct Operador {
-  string id_operador;    // Ej: "OP-101"
-  string nombre;         // Nombre del conductor
-  string telefono;       // Teléfono de contacto
-  string placa_vehiculo; // Placa del camión o unidad
-  string ruta_asignada;  // Ciudad origen -> Ciudad destino
-  bool en_servicio;
+    string id_operador;
+    string nombre;
+    string telefono;
+    string id_vehiculo;
+    string placa_vehiculo;
+    string ruta_asignada;
+    bool en_servicio;
 
-  Operador()
-      : id_operador("OP-000"), nombre("Sin Asignar"), telefono(""),
-        placa_vehiculo("N/A"), ruta_asignada("N/A"), en_servicio(false) {}
-  Operador(string id, string nom, string tel, string placa, string ruta)
-      : id_operador(id), nombre(nom), telefono(tel), placa_vehiculo(placa),
-        ruta_asignada(ruta), en_servicio(true) {}
+    Operador()
+        : id_operador(""), nombre("Sin Asignar"), telefono(""),
+          id_vehiculo(""), placa_vehiculo(""),
+          ruta_asignada(""), en_servicio(false) {}
+
+    Operador(string id, string nom, string tel,
+             string idVehiculo, string placa, string ruta)
+        : id_operador(id), nombre(nom), telefono(tel),
+          id_vehiculo(idVehiculo), placa_vehiculo(placa),
+          ruta_asignada(ruta), en_servicio(true) {}
 };
 
-// 3. Estructura del Cliente (Remitente y Receptor)
+// Datos del remitente o destinatario
 struct Cliente {
-  string id_cliente; // Teléfono o cédula (clave para Tabla Hash del Int. 5)
-  string nombre;
-  string direccion;
-  string ciudad;
-  string cedula;
-  string telefono;
+    string id_cliente;
+    string nombre;
+    string direccion;
+    string ciudad;
+    string cedula;
+    string telefono;
 
-  Cliente()
-      : id_cliente(""), nombre(""), direccion(""), ciudad(""), cedula(""),
-        telefono("") {}
-  Cliente(string id, string nom, string dir, string ciu, string ced, string tel)
-      : id_cliente(id), nombre(nom), direccion(dir), ciudad(ciu), cedula(ced),
-        telefono(tel) {}
+    Cliente()
+        : id_cliente(""), nombre(""), direccion(""),
+          ciudad(""), cedula(""), telefono("") {}
+
+    Cliente(string id, string nom, string dir, string ciu,
+            string ced, string tel)
+        : id_cliente(id), nombre(nom), direccion(dir),
+          ciudad(ciu), cedula(ced), telefono(tel) {}
 };
 
-// 4. Estructura Principal del Paquete
+// Datos principales del paquete
 struct Paquete {
-  string id_seguimiento; // Código único de paquete
-  double peso;           // Peso en kg
-  string contenido;      // Qué incluye el paquete
-  int prioridad;         // 1: Alta, 2: Media, 3: Baja
-  string fecha_envio;   // Formato: AAAA-MM-DD
-  EstadoPaquete estado; // REGISTRADO, EN_TRANSITO, ENTREGADO
-  Cliente remitente;    // Datos del cliente remitente
-  Cliente destinatario; // Datos del receptor
+    string id_seguimiento;
+    double peso;
+    string contenido;
+    int prioridad;
+    string fecha_envio;
+    EstadoPaquete estado;
 
-  string ciudad_origen;  // Ciudad de salida (Grafo Int. 3)
-  string ciudad_destino; // Ciudad de entrega (Grafo Int. 3)
-  string punto_entrega;  // Dirección o sucursal de entrega
+    Cliente remitente;
+    Cliente destinatario;
 
-  Operador operador; // Operador logístico asignado a la ruta
+    string ciudad_origen;
+    string ciudad_destino;
+    string punto_entrega;
 
-  Paquete() : id_seguimiento(""), peso(0.0), prioridad(2), estado(REGISTRADO) {}
+    double distancia;
+    double costo;
+
+    Operador operador;
+
+    Paquete()
+        : id_seguimiento(""), peso(0.0), contenido(""),
+          prioridad(2), fecha_envio(""), estado(REGISTRADO),
+          ciudad_origen(""), ciudad_destino(""),
+          punto_entrega(""), distancia(0.0), costo(0.0) {}
 };
 
-// Prototipos de funciones auxiliares
-void mostrarInfoPaquete(const Paquete &p);
-void mostrarInfoOperador(const Operador &op);
+// Convierte un estado numérico a texto
 string estadoToString(EstadoPaquete estado);
+
+// Muestra la ficha completa de un paquete
+void mostrarInfoPaquete(const Paquete& p);
+
+// Muestra la información de un operador
+void mostrarInfoOperador(const Operador& op);

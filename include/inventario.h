@@ -47,3 +47,6 @@ void menuInsertarPaquete();
 void menuBuscarPaquete();
 void menuEliminarPaquete();
 void menuReportesArbol();
+
+extern bool inventarioCargado;
+bool guardarInventarioEnArchivo();

@@ -1,11 +1,13 @@
-PKG-1001,2.500000,Ropa,1,2026-03-01,REGISTRADO,San Pedro Sula,Tegucigalpa
-PKG-1002,1.200000,Libros,2,2026-03-02,EN_TRANSITO,La Ceiba,Tegucigalpa
-PKG-1003,5.000000,Electrodomestico,3,2026-03-03,ENTREGADO,Tegucigalpa,Comayagua
-PKG-1004,0.800000,Documentos,1,2026-03-04,REGISTRADO,Comayagua,San Pedro Sula
-PKG-1005,3.400000,Calzado,2,2026-03-05,EN_TRANSITO,La Ceiba,San Pedro Sula
-PKG-1006,7.100000,Repuestos,3,2026-03-06,REGISTRADO,Tegucigalpa,La Ceiba
-PKG-1007,1.500000,Accesorios,2,2026-03-07,ENTREGADO,San Pedro Sula,La Ceiba
-PKG-1008,4.200000,Equipo deportivo,1,2026-03-08,EN_TRANSITO,Comayagua,Tegucigalpa
-PKG-1009,2.000000,Juguetes,3,2026-03-09,REGISTRADO,La Ceiba,Comayagua
-PKG-1011,2.200000,Utiles,1,2026-11-30,REGISTRADO,La Ceiba,Tela
-PKG-1012,2.400000,5,1,2026-11-30,REGISTRADO,Tegucigalpa,Trujillo
+ID_PAQUETE,PESO,CONTENIDO,PRIORIDAD,FECHA,ESTADO,ORIGEN,DESTINO,ID_REMITENTE,NOMBRE_REMITENTE,TELEFONO_REMITENTE,DIRECCION_REMITENTE,CIUDAD_REMITENTE,ID_DESTINATARIO,NOMBRE_DESTINATARIO,TELEFONO_DESTINATARIO,DIRECCION_DESTINATARIO,CIUDAD_DESTINATARIO,ID_OPERADOR,NOMBRE_OPERADOR,ID_VEHICULO,PLACA,RUTA_ASIGNADA,PUNTO_ENTREGA,DISTANCIA_KM,COSTO
+PKG-1001,2.500000,Ropa,1,2026-03-01,REGISTRADO,San Pedro Sula,Tegucigalpa,CLI-R-00013,Carlos Lopez,99881122,Bo Rio de Piedras,San Pedro Sula,CLI-D-0013,Ana Martinez,88773344,Col Kennedy,Tegucigalpa,OP-101,Carlos Lopez,VH-001,HND-4521,San Pedro Sula -> Tegucigalpa,Sucursal Centro TGU,260.000000,1200.000000
+PKG-1002,1.200000,Libros,2,2026-03-02,EN_TRANSITO,La Ceiba,Tegucigalpa,CLI-R-0014,Maria Gomez,99112233,Barrio Centro,La Ceiba,CLI-D-0014,Jose Perez,33445566,Col Palmira,Tegucigalpa,OP-102,Mario Gomez,VH-002,HND-7788,La Ceiba -> Tegucigalpa,Sucursal Boulevard Morazan,452.000000,2120.000000
+PKG-1003,5.000000,Electrodomestico,3,2026-03-03,ENTREGADO,Tegucigalpa,Comayagua,CLI-R-0015,Luis Mejia,98765432,Barrio Abajo,Comayagua,CLI-D-0015,Elena Torres,91234567,Barrio El Centro,Choluteca,OP-101,Carlos Lopez,VH-001,HND-4521,Tegucigalpa -> Comayagua,Sucursal Centro,85.000000,500.000000
+PKG-1004,0.800000,Documentos,1,2026-03-04,REGISTRADO,Comayagua,San Pedro Sula,CLI-R-0016,Pedro Ruiz,95556677,Col Miraflores,Tegucigalpa,CLI-D-0016,Sofia Castro,94443322,Barrio Centro,Danli,OP-102,Mario Gomez,VH-002,HND-7788,Comayagua -> San Pedro Sula,Sucursal Principal,153.000000,800.000000
+PKG-1005,3.400000,Calzado,2,2026-03-05,EN_TRANSITO,La Ceiba,San Pedro Sula,CLI-R-0017,Clinica Norte,25501100,Av Circunvalacion,San Pedro Sula,CLI-D-0017,Ramon Diaz,26623344,Barrio Santa Teresa,Santa Rosa de Copan,OP-101,Carlos Lopez,VH-001,HND-4521,La Ceiba -> San Pedro Sula,Sucursal Principal,192.000000,920.000000
+PKG-1006,7.100000,Repuestos,3,2026-03-06,REGISTRADO,Tegucigalpa,La Ceiba,CLI-R-0018,Patricia Flores,22334455,Col Kennedy,Tegucigalpa,CLI-D-0018,Oscar Rivera,55667788,Barrio El Centro,La Ceiba,OP-102,Mario Gomez,VH-002,HND-7788,Tegucigalpa -> La Ceiba,Sucursal La Ceiba,452.000000,2120.000000
+PKG-1007,1.500000,Accesorios,2,2026-03-07,ENTREGADO,San Pedro Sula,La Ceiba,CLI-R-0019,Andrea Paz,66778899,Barrio Guamilito,San Pedro Sula,CLI-D-0019,David Reyes,77889900,Col El Sauce,La Ceiba,OP-101,Carlos Lopez,VH-001,HND-4521,San Pedro Sula -> La Ceiba,Sucursal La Ceiba,192.000000,920.000000
+PKG-1008,4.200000,Equipo deportivo,1,2026-03-08,EN_TRANSITO,Comayagua,Tegucigalpa,CLI-R-0020,Gloria Cruz,88990011,Barrio Arriba,Comayagua,CLI-D-0020,Raul Soto,99001122,Col Alameda,Tegucigalpa,OP-102,Mario Gomez,VH-002,HND-7788,Comayagua -> Tegucigalpa,Sucursal Centro TGU,85.000000,500.000000
+PKG-1009,2.000000,Juguetes,3,2026-03-09,REGISTRADO,La Ceiba,Comayagua,CLI-R-0021,Esteban Mena,11223344,Barrio Ingles,La Ceiba,CLI-D-0021,Paola Diaz,22334456,Barrio Centro,Comayagua,OP-101,Carlos Lopez,VH-001,HND-4521,La Ceiba -> Comayagua,Sucursal Principal,226.000000,1170.000000
+PKG-1011,2.200000,Utiles,1,2026-11-30,REGISTRADO,La Ceiba,Tela,CLI-R-0022,Teresa Nuñez,33445567,Barrio El Centro,La Ceiba,CLI-D-0022,Marco Pineda,44556678,Barrio Centro,Tela,OP-102,Mario Gomez,VH-002,HND-7788,La Ceiba -> Tela,Sucursal Tela,100.000000,450.000000
+PKG-1012,2.400000,Paquete,1,2026-11-30,REGISTRADO,Tegucigalpa,Tela,CLI-R-0023,Julia Santos,55667789,Col Palmira,Tegucigalpa,CLI-D-0023,Kevin Aguilar,66778890,Barrio Centro,Tela,OP-101,Carlos Lopez,VH-001,HND-4521,Tegucigalpa -> Tela,Sucursal Tela,552.000000,2570.000000
+PKG-1013,2.200000,sobres,1,2026-12-06,EN_TRANSITO,San Pedro Sula,Tegucigalpa,CLI-R-00024,Luis Hernandez,96528563,Col Palmira,San Pedro Sula,CLI-D-00024,Ramon Lara,99856633,Banco Central,Tegucigalpa,OP-102,Mario Gomez (Conductor),VEH-001,HE150-E,San Pedro Sula>Siguatepeque>Comayagua>Tegucigalpa,Banco Central,238.000000,1300.000000
