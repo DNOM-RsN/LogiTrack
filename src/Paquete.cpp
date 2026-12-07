@@ -38,9 +38,11 @@ void mostrarInfoPaquete(const Paquete& p) {
     cout << " Vehiculo Placa:    " << p.operador.placa_vehiculo << "\n";
     cout << " Ruta del Operador: " << p.operador.ruta_asignada << "\n";
     cout << "------------------------------------------------------------\n";
-    cout << " Remitente:         " << p.remitente.nombre << " [Tel: " << p.remitente.telefono << "]\n";
+    cout << " Remitente:         " << p.remitente.nombre
+         << " [ID: " << p.remitente.cedula << " | Tel: " << p.remitente.telefono << "]\n";
     cout << " Origen:            " << p.ciudad_origen << "\n";
-    cout << " Receptor:          " << p.destinatario.nombre << " [Tel: " << p.destinatario.telefono << "]\n";
+    cout << " Receptor:          " << p.destinatario.nombre
+         << " [ID: " << p.destinatario.cedula << " | Tel: " << p.destinatario.telefono << "]\n";
     cout << " Destino:           " << p.ciudad_destino << " - " << p.punto_entrega << "\n";
     cout << "============================================================\n";
 }
