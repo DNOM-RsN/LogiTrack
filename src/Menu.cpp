@@ -239,8 +239,12 @@ static void menuBusquedaClientes() {
             getline(cin, nuevo.cedula);
             cout << " Telefono: ";
             getline(cin, nuevo.telefono);
-            cout << " Ciudad: ";
-            getline(cin, nuevo.ciudad);
+
+            if (!seleccionarCiudadDeRed(" Seleccione numero de ciudad: ", nuevo.ciudad)) {
+                cout << " Ciudad: ";
+                getline(cin, nuevo.ciudad);
+            }
+
             cout << " Direccion: ";
             getline(cin, nuevo.direccion);
 
