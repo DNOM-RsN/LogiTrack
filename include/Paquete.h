@@ -69,3 +69,4 @@ struct Paquete {
 void mostrarInfoPaquete(const Paquete &p);
 void mostrarInfoOperador(const Operador &op);
 string estadoToString(EstadoPaquete estado);
+string prioridadToString(int prioridad);

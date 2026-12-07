@@ -197,16 +197,16 @@ static string ajustarTexto(const string& texto, size_t ancho) {
 
 // Imprime los titulos de la tabla
 void imprimirEncabezadoTabla() {
-    cout << string(114, '=') << "\n";
+    cout << string(120, '=') << "\n";
     cout << left
          << setw(10) << "ID" << " | "
          << setw(19) << "Contenido" << " | "
          << setw(8)  << "Peso(kg)" << " | "
-         << setw(3)  << "Pri" << " | "
+         << setw(9)  << "Prioridad" << " | "
          << setw(10) << "Fecha" << " | "
          << setw(24) << "Estado" << " | "
          << setw(22) << "Ruta" << "\n";
-    cout << string(114, '-') << "\n";
+    cout << string(120, '-') << "\n";
 }
 
 // Imprime un paquete como una fila de la tabla
@@ -216,7 +216,7 @@ void imprimirFilaTabla(const Paquete& p) {
          << setw(10) << ajustarTexto(p.id_seguimiento, 10) << " | "
          << setw(19) << ajustarTexto(p.contenido, 19) << " | "
          << setw(8)  << fixed << setprecision(2) << p.peso << " | "
-         << setw(3)  << p.prioridad << " | "
+         << setw(9)  << ajustarTexto(prioridadToString(p.prioridad), 9) << " | "
          << setw(10) << ajustarTexto(p.fecha_envio, 10) << " | "
          << setw(24) << ajustarTexto(estadoToString(p.estado), 24) << " | "
          << setw(22) << ajustarTexto(ruta, 22) << "\n";
@@ -224,7 +224,7 @@ void imprimirFilaTabla(const Paquete& p) {
 
 // Imprime la linea final de la tabla
 void imprimirPieTabla() {
-    cout << string(114, '=') << "\n";
+    cout << string(120, '=') << "\n";
     cout << right;
 }
 
