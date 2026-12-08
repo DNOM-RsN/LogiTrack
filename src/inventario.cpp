@@ -1,23 +1,16 @@
 #include "../include/inventario.h"
-<<<<<<< HEAD
-
-=======
 #include "../include/GrafoRutas.h"
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
+#include "../include/TablaHash.h"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <sstream>
 #include <string>
-#include <vector>
 
 using namespace std;
 
-<<<<<<< HEAD
-=======
 // Raiz del arbol, ruta del archivo .txt y bandera de carga inicial
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
 Nodo* arbolPaquetes = nullptr;
 bool inventarioCargado = false;
 const string RUTA_PAQUETES = "data/paquetes.txt";
@@ -84,8 +77,7 @@ static bool seleccionarOperador(Operador& seleccionado) {
     return true;
 }
 
-static const string RUTA_PAQUETES = "data/paquetes.csv";
-
+// Crea un nodo nuevo con los datos del paquete (pasado por referencia constante)
 Nodo* crearNodo(const Paquete& p) {
     Nodo* nuevo = new Nodo();
     nuevo->dato = p;
@@ -94,6 +86,7 @@ Nodo* crearNodo(const Paquete& p) {
     return nuevo;
 }
 
+// Inserta un paquete ordenandolo por su id_seguimiento
 Nodo* insertar(Nodo* raiz, const Paquete& p) {
     if (raiz == nullptr) {
         return crearNodo(p);
@@ -104,13 +97,13 @@ Nodo* insertar(Nodo* raiz, const Paquete& p) {
     } else if (p.id_seguimiento > raiz->dato.id_seguimiento) {
         raiz->derecha = insertar(raiz->derecha, p);
     } else {
-        cout << "Aviso: Ya existe un paquete con el ID "
-             << p.id_seguimiento << ".\n";
+        cout << "Aviso: Ya existe un paquete con el ID " << p.id_seguimiento << endl;
     }
 
     return raiz;
 }
 
+// Busca un paquete por su id_seguimiento
 Nodo* buscar(Nodo* raiz, const string& id) {
     if (raiz == nullptr || raiz->dato.id_seguimiento == id) {
         return raiz;
@@ -118,10 +111,12 @@ Nodo* buscar(Nodo* raiz, const string& id) {
 
     if (id < raiz->dato.id_seguimiento) {
         return buscar(raiz->izquierda, id);
+    } else {
+        return buscar(raiz->derecha, id);
     }
-    return buscar(raiz->derecha, id);
 }
 
+// Busca el nodo con el id menor (sirve para eliminar nodos con dos hijos)
 Nodo* encontrarMinimo(Nodo* raiz) {
     while (raiz != nullptr && raiz->izquierda != nullptr) {
         raiz = raiz->izquierda;
@@ -129,6 +124,7 @@ Nodo* encontrarMinimo(Nodo* raiz) {
     return raiz;
 }
 
+// Elimina un paquete del arbol segun su id_seguimiento
 Nodo* eliminar(Nodo* raiz, const string& id) {
     if (raiz == nullptr) {
         return nullptr;
@@ -139,33 +135,34 @@ Nodo* eliminar(Nodo* raiz, const string& id) {
     } else if (id > raiz->dato.id_seguimiento) {
         raiz->derecha = eliminar(raiz->derecha, id);
     } else {
+        // Caso 1: el nodo no tiene hijos
         if (raiz->izquierda == nullptr && raiz->derecha == nullptr) {
             delete raiz;
             return nullptr;
         }
-
-        if (raiz->izquierda == nullptr) {
+        // Caso 2: solo tiene hijo derecho
+        else if (raiz->izquierda == nullptr) {
             Nodo* temp = raiz->derecha;
             delete raiz;
             return temp;
         }
-
-        if (raiz->derecha == nullptr) {
+        // Caso 2: solo tiene hijo izquierdo
+        else if (raiz->derecha == nullptr) {
             Nodo* temp = raiz->izquierda;
             delete raiz;
             return temp;
         }
-
-        Nodo* sucesor = encontrarMinimo(raiz->derecha);
-        raiz->dato = sucesor->dato;
-        raiz->derecha = eliminar(raiz->derecha, sucesor->dato.id_seguimiento);
+        // Caso 3: tiene dos hijos, se reemplaza por el menor del lado derecho
+        else {
+            Nodo* sucesor = encontrarMinimo(raiz->derecha);
+            raiz->dato = sucesor->dato;
+            raiz->derecha = eliminar(raiz->derecha, sucesor->dato.id_seguimiento);
+        }
     }
 
     return raiz;
 }
 
-<<<<<<< HEAD
-=======
 // Calcula el cobro estimado del paquete segun tarifa base, peso y prioridad
 double calcularCobro(const Paquete& p) {
     double tarifaBase = 100.0;
@@ -182,13 +179,13 @@ double calcularCobro(const Paquete& p) {
 }
 
 // Reutiliza la funcion central mostrarInfoPaquete() de Paquete.h para ver un paquete a detalle
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
 void imprimirPaquete(const Paquete& p) {
     mostrarInfoPaquete(p);
     cout << " Total a cobrar:    L. " << fixed << setprecision(2) << calcularCobro(p) << "\n";
     cout << "============================================================\n";
 }
 
+// Recorta un texto si supera el ancho de la columna para que la tabla no se desordene
 static string ajustarTexto(const string& texto, size_t ancho) {
     if (texto.size() <= ancho) {
         return texto;
@@ -199,47 +196,40 @@ static string ajustarTexto(const string& texto, size_t ancho) {
     return texto.substr(0, ancho - 2) + "..";
 }
 
+// Imprime los titulos de la tabla
 void imprimirEncabezadoTabla() {
     cout << string(120, '=') << "\n";
     cout << left
          << setw(10) << "ID" << " | "
          << setw(19) << "Contenido" << " | "
-<<<<<<< HEAD
-         << setw(8) << "Peso(kg)" << " | "
-         << setw(3) << "Pri" << " | "
-=======
          << setw(8)  << "Peso(kg)" << " | "
          << setw(9)  << "Prioridad" << " | "
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
          << setw(10) << "Fecha" << " | "
          << setw(24) << "Estado" << " | "
          << setw(22) << "Ruta" << "\n";
     cout << string(120, '-') << "\n";
 }
 
+// Imprime un paquete como una fila de la tabla
 void imprimirFilaTabla(const Paquete& p) {
-    const string ruta = p.ciudad_origen + " -> " + p.ciudad_destino;
-
+    string ruta = p.ciudad_origen + " -> " + p.ciudad_destino;
     cout << left
          << setw(10) << ajustarTexto(p.id_seguimiento, 10) << " | "
          << setw(19) << ajustarTexto(p.contenido, 19) << " | "
-<<<<<<< HEAD
-         << setw(8) << fixed << setprecision(2) << p.peso << " | "
-         << setw(3) << p.prioridad << " | "
-=======
          << setw(8)  << fixed << setprecision(2) << p.peso << " | "
          << setw(9)  << ajustarTexto(prioridadToString(p.prioridad), 9) << " | "
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
          << setw(10) << ajustarTexto(p.fecha_envio, 10) << " | "
          << setw(24) << ajustarTexto(estadoToString(p.estado), 24) << " | "
          << setw(22) << ajustarTexto(ruta, 22) << "\n";
 }
 
+// Imprime la linea final de la tabla
 void imprimirPieTabla() {
     cout << string(120, '=') << "\n";
     cout << right;
 }
 
+// Recorrido inorden: izquierda, raiz, derecha
 void mostrarInorden(Nodo* raiz) {
     if (raiz == nullptr) return;
     mostrarInorden(raiz->izquierda);
@@ -247,6 +237,7 @@ void mostrarInorden(Nodo* raiz) {
     mostrarInorden(raiz->derecha);
 }
 
+// Recorrido preorden: raiz, izquierda, derecha
 void mostrarPreorden(Nodo* raiz) {
     if (raiz == nullptr) return;
     imprimirFilaTabla(raiz->dato);
@@ -254,6 +245,7 @@ void mostrarPreorden(Nodo* raiz) {
     mostrarPreorden(raiz->derecha);
 }
 
+// Recorrido postorden: izquierda, derecha, raiz
 void mostrarPostorden(Nodo* raiz) {
     if (raiz == nullptr) return;
     mostrarPostorden(raiz->izquierda);
@@ -261,143 +253,13 @@ void mostrarPostorden(Nodo* raiz) {
     imprimirFilaTabla(raiz->dato);
 }
 
-<<<<<<< HEAD
-static vector<string> separarCamposCSV(const string& linea) {
-    vector<string> campos;
-    string campo;
-    bool dentroDeComillas = false;
-
-    for (size_t i = 0; i < linea.size(); ++i) {
-        const char caracter = linea[i];
-
-        if (caracter == '"') {
-            if (dentroDeComillas &&
-                i + 1 < linea.size() &&
-                linea[i + 1] == '"') {
-                campo += '"';
-                ++i;
-            } else {
-                dentroDeComillas = !dentroDeComillas;
-            }
-        } else if (caracter == ',' && !dentroDeComillas) {
-            campos.push_back(campo);
-            campo.clear();
-        } else {
-            campo += caracter;
-        }
-=======
 // Carga los paquetes unicamente desde el archivo data/paquetes.txt
 void cargarPaquetesPrueba() {
     if (inventarioCargado == true) {
         return;
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
     }
+    inventarioCargado = true;
 
-<<<<<<< HEAD
-    campos.push_back(campo);
-    return campos;
-}
-
-static string escaparCampoCSV(const string& valor) {
-    if (valor.find_first_of(",\"\r\n") == string::npos) {
-        return valor;
-    }
-
-    string resultado = "\"";
-    for (char caracter : valor) {
-        if (caracter == '"') {
-            resultado += '"';
-        }
-        resultado += caracter;
-    }
-    resultado += '"';
-    return resultado;
-}
-
-static string estadoParaCSV(EstadoPaquete estado) {
-    switch (estado) {
-        case REGISTRADO:
-            return "REGISTRADO";
-        case EN_TRANSITO:
-            return "EN_TRANSITO";
-        case ENTREGADO:
-            return "ENTREGADO";
-    }
-    return "REGISTRADO";
-}
-
-bool guardarInventarioEnArchivo() {
-    ofstream archivo(RUTA_PAQUETES);
-    if (!archivo.is_open()) {
-        cerr << "No se pudo guardar " << RUTA_PAQUETES << ".\n";
-        return false;
-    }
-
-    archivo
-        << "ID_PAQUETE,PESO,CONTENIDO,PRIORIDAD,FECHA,ESTADO,ORIGEN,DESTINO,"
-        << "ID_REMITENTE,NOMBRE_REMITENTE,TELEFONO_REMITENTE,"
-        << "DIRECCION_REMITENTE,CIUDAD_REMITENTE,ID_DESTINATARIO,"
-        << "NOMBRE_DESTINATARIO,TELEFONO_DESTINATARIO,"
-        << "DIRECCION_DESTINATARIO,CIUDAD_DESTINATARIO,ID_OPERADOR,"
-        << "NOMBRE_OPERADOR,ID_VEHICULO,PLACA,RUTA_ASIGNADA,"
-        << "PUNTO_ENTREGA,DISTANCIA_KM,COSTO\n";
-
-    vector<Paquete> paquetes;
-    recolectarInorden(arbolPaquetes, paquetes);
-
-    for (const Paquete& p : paquetes) {
-        const vector<string> campos = {
-            p.id_seguimiento,
-            to_string(p.peso),
-            p.contenido,
-            to_string(p.prioridad),
-            p.fecha_envio,
-            estadoParaCSV(p.estado),
-            p.ciudad_origen,
-            p.ciudad_destino,
-            p.remitente.id_cliente,
-            p.remitente.nombre,
-            p.remitente.telefono,
-            p.remitente.direccion,
-            p.remitente.ciudad,
-            p.destinatario.id_cliente,
-            p.destinatario.nombre,
-            p.destinatario.telefono,
-            p.destinatario.direccion,
-            p.destinatario.ciudad,
-            p.operador.id_operador,
-            p.operador.nombre,
-            p.operador.id_vehiculo,
-            p.operador.placa_vehiculo,
-            p.operador.ruta_asignada,
-            p.punto_entrega,
-            to_string(p.distancia),
-            to_string(p.costo)
-        };
-
-        for (size_t i = 0; i < campos.size(); ++i) {
-            if (i != 0) archivo << ',';
-            archivo << escaparCampoCSV(campos[i]);
-        }
-        archivo << '\n';
-    }
-
-    return archivo.good();
-}
-
-void cargarPaquetesPrueba() {
-    if (inventarioCargado) {
-        return;
-    }
-
-    ifstream archivo(RUTA_PAQUETES);
-    if (!archivo.is_open()) {
-        archivo.open("../data/paquetes.csv");
-    }
-
-    if (!archivo.is_open()) {
-        cout << "No se pudo abrir data/paquetes.csv\n";
-=======
     cargarInventarioDesdeArchivo();
 }
 
@@ -446,95 +308,10 @@ void guardarInventarioEnArchivo() {
 void cargarInventarioDesdeArchivo() {
     ifstream archivo(RUTA_PAQUETES);
     if (!archivo.is_open()) {
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
         return;
     }
 
     string linea;
-<<<<<<< HEAD
-    bool primeraFila = true;
-
-    while (getline(archivo, linea)) {
-        if (!linea.empty() && linea.back() == '\r') {
-            linea.pop_back();
-        }
-        if (linea.empty()) {
-            continue;
-        }
-
-        vector<string> campo = separarCamposCSV(linea);
-
-        if (primeraFila) {
-            primeraFila = false;
-            if (!campo.empty() && campo[0] == "ID_PAQUETE") {
-                continue;
-            }
-        }
-
-        if (campo.size() != 26) {
-            cout << "Fila ignorada: se esperaban 26 columnas y se encontraron "
-                 << campo.size() << ".\n";
-            continue;
-        }
-
-        Paquete p;
-        p.id_seguimiento = campo[0];
-
-        try {
-            p.peso = stod(campo[1]);
-            p.prioridad = stoi(campo[3]);
-            p.distancia = stod(campo[24]);
-            p.costo = stod(campo[25]);
-        } catch (const exception&) {
-            cout << "Fila ignorada por datos numéricos inválidos: "
-                 << p.id_seguimiento << "\n";
-            continue;
-        }
-
-        p.contenido = campo[2];
-        p.fecha_envio = campo[4];
-
-        if (campo[5] == "REGISTRADO") {
-            p.estado = REGISTRADO;
-        } else if (campo[5] == "EN_TRANSITO") {
-            p.estado = EN_TRANSITO;
-        } else if (campo[5] == "ENTREGADO") {
-            p.estado = ENTREGADO;
-        } else {
-            cout << "Fila ignorada: estado desconocido para "
-                 << p.id_seguimiento << ".\n";
-            continue;
-        }
-
-        p.ciudad_origen = campo[6];
-        p.ciudad_destino = campo[7];
-
-        p.remitente.id_cliente = campo[8];
-        p.remitente.nombre = campo[9];
-        p.remitente.telefono = campo[10];
-        p.remitente.direccion = campo[11];
-        p.remitente.ciudad = campo[12];
-
-        p.destinatario.id_cliente = campo[13];
-        p.destinatario.nombre = campo[14];
-        p.destinatario.telefono = campo[15];
-        p.destinatario.direccion = campo[16];
-        p.destinatario.ciudad = campo[17];
-
-        p.operador.id_operador = campo[18];
-        p.operador.nombre = campo[19];
-        p.operador.id_vehiculo = campo[20];
-        p.operador.placa_vehiculo = campo[21];
-        p.operador.ruta_asignada = campo[22];
-        p.operador.en_servicio = !campo[18].empty();
-
-        p.punto_entrega = campo[23];
-
-        arbolPaquetes = insertar(arbolPaquetes, p);
-    }
-
-    inventarioCargado = true;
-=======
     while (getline(archivo, linea)) {
         if (linea.empty()) continue;
 
@@ -585,9 +362,9 @@ void cargarInventarioDesdeArchivo() {
         arbolPaquetes = insertar(arbolPaquetes, p);
     }
     archivo.close();
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
 }
 
+// Guarda los paquetes en un vector en orden ascendente
 void recolectarInorden(Nodo* raiz, vector<Paquete>& lista) {
     if (raiz == nullptr) return;
     recolectarInorden(raiz->izquierda, lista);
@@ -595,12 +372,13 @@ void recolectarInorden(Nodo* raiz, vector<Paquete>& lista) {
     recolectarInorden(raiz->derecha, lista);
 }
 
+// Filtra los paquetes segun su estado actual
 vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado) {
     vector<Paquete> todos;
     recolectarInorden(raiz, todos);
 
     vector<Paquete> filtrados;
-    for (const Paquete& p : todos) {
+    for (Paquete p : todos) {
         if (p.estado == estado) {
             filtrados.push_back(p);
         }
@@ -608,8 +386,6 @@ vector<Paquete> filtrarPorEstado(Nodo* raiz, EstadoPaquete estado) {
     return filtrados;
 }
 
-<<<<<<< HEAD
-=======
 // Filtra los paquetes dentro de un rango de fechas (AAAA-MM-DD)
 vector<Paquete> filtrarPorFecha(Nodo* raiz, const string& fechaInicio, const string& fechaFin) {
     vector<Paquete> todos;
@@ -639,27 +415,27 @@ vector<Paquete> filtrarPorOperador(Nodo* raiz, const string& idOperador) {
 }
 
 // Cuenta cuantos paquetes hay en el arbol
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
 int contarNodos(Nodo* raiz) {
     if (raiz == nullptr) return 0;
     return 1 + contarNodos(raiz->izquierda) + contarNodos(raiz->derecha);
 }
 
+// Cuenta los nodos que no tienen hijos
 int contarHojas(Nodo* raiz) {
     if (raiz == nullptr) return 0;
     if (raiz->izquierda == nullptr && raiz->derecha == nullptr) return 1;
     return contarHojas(raiz->izquierda) + contarHojas(raiz->derecha);
 }
 
+// Calcula la altura maxima del arbol
 int calcularAltura(Nodo* raiz) {
     if (raiz == nullptr) return 0;
-    const int alturaIzquierda = calcularAltura(raiz->izquierda);
-    const int alturaDerecha = calcularAltura(raiz->derecha);
-    return 1 + (alturaIzquierda > alturaDerecha
-                    ? alturaIzquierda
-                    : alturaDerecha);
+    int altIzq = calcularAltura(raiz->izquierda);
+    int altDer = calcularAltura(raiz->derecha);
+    return 1 + (altIzq > altDer ? altIzq : altDer);
 }
 
+// Libera la memoria de todos los nodos
 void liberarArbol(Nodo* raiz) {
     if (raiz == nullptr) return;
     liberarArbol(raiz->izquierda);
@@ -667,109 +443,127 @@ void liberarArbol(Nodo* raiz) {
     delete raiz;
 }
 
+// Muestra el inventario completo en tabla desde el menu
 void mostrarInorden() {
     cargarPaquetesPrueba();
-
     if (arbolPaquetes == nullptr) {
         cout << "No hay paquetes en el inventario.\n";
         return;
     }
-
     cout << "\n=== INVENTARIO DE PAQUETES (ORDENADO POR ID) ===\n";
     imprimirEncabezadoTabla();
     mostrarInorden(arbolPaquetes);
     imprimirPieTabla();
 }
 
+// Helper: elimina espacios sobrantes al inicio y al final de un texto
+static string recortarEspacios(const string& texto) {
+    size_t inicio = texto.find_first_not_of(" \t\r\n");
+    if (inicio == string::npos) return "";
+    size_t fin = texto.find_last_not_of(" \t\r\n");
+    return texto.substr(inicio, fin - inicio + 1);
+}
+
+// Helper: busca por identidad/telefono en la Tabla Hash; si es nuevo, genera ID y lo guarda en data/clientes.txt
+static void registrarOVincularCliente(
+    Cliente& c,
+    char tipo,
+    vector<Cliente>& clientes,
+    TablaHash& tabla) {
+
+    c.nombre = recortarEspacios(c.nombre);
+    c.cedula = recortarEspacios(c.cedula);
+    c.telefono = recortarEspacios(c.telefono);
+    c.direccion = recortarEspacios(c.direccion);
+
+    Cliente* existente = nullptr;
+    if (!c.cedula.empty()) {
+        existente = tabla.buscar(c.cedula);
+    }
+    if (existente == nullptr && !c.telefono.empty()) {
+        existente = tabla.buscar(c.telefono);
+    }
+
+    if (existente != nullptr) {
+        c.id_cliente = existente->id_cliente;
+        cout << " -> Cliente ya registrado, vinculado con ID: " << c.id_cliente << "\n";
+        return;
+    }
+
+    c.id_cliente = generarSiguienteIdCliente(clientes, tipo);
+    clientes.push_back(c);
+    tabla.insertar(c);
+    if (!c.cedula.empty()) tabla.insertarPorClave(c.cedula, c);
+    if (!c.telefono.empty()) tabla.insertarPorClave(c.telefono, c);
+    guardarClienteEnArchivo(c, "data/clientes.txt");
+    cout << " -> Nuevo cliente guardado en data/clientes.txt con ID: " << c.id_cliente << "\n";
+}
+
+// Genera automaticamente el siguiente ID de seguimiento ("PKG-XXXX")
 string generarSiguienteIdPaquete() {
     int numeroMayor = 1000;
     const string prefijo = "PKG-";
 
-    vector<Paquete> paquetes;
-    recolectarInorden(arbolPaquetes, paquetes);
+    vector<Paquete> lista;
+    recolectarInorden(arbolPaquetes, lista);
 
-    for (const Paquete& p : paquetes) {
+    for (const Paquete& p : lista) {
         if (p.id_seguimiento.compare(0, prefijo.size(), prefijo) == 0) {
             try {
-                const int numero = stoi(p.id_seguimiento.substr(prefijo.size()));
+                int numero = stoi(p.id_seguimiento.substr(prefijo.size()));
                 if (numero > numeroMayor) {
                     numeroMayor = numero;
                 }
             } catch (...) {
-                // Ignora IDs con formato numérico inválido.
+                // Ignora IDs con formato numerico invalido
             }
         }
     }
 
     ostringstream idNuevo;
-    idNuevo << "PKG-" << setw(4) << setfill('0') << numeroMayor + 1;
+    idNuevo << "PKG-" << setw(4) << setfill('0') << (numeroMayor + 1);
     return idNuevo.str();
 }
 
+// Pide los datos por consola e inserta un paquete nuevo
 void menuInsertarPaquete() {
     cargarPaquetesPrueba();
-
     Paquete p;
     p.id_seguimiento = generarSiguienteIdPaquete();
 
     cout << "\n--- INSERTAR NUEVO PAQUETE ---\n";
-    cout << "ID asignado: " << p.id_seguimiento << "\n";
-
+    cout << " -> ID de seguimiento asignado automaticamente: " << p.id_seguimiento << "\n";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Contenido: ";
     getline(cin, p.contenido);
-
     cout << "Peso (kg): ";
     while (!(cin >> p.peso) || p.peso <= 0) {
+        // Si el usuario escribe letras o un peso <= 0, limpiamos cin y pedimos de nuevo
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Peso inválido; ingrese un valor mayor a 0: ";
+        cout << " [Error] Ingrese un peso valido mayor a 0: ";
     }
 
-    cout << "Prioridad (1 alta, 2 media, 3 baja): ";
+    cout << "Prioridad (1: Alta, 2: Media, 3: Baja): ";
     while (!(cin >> p.prioridad) || p.prioridad < 1 || p.prioridad > 3) {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Prioridad inválida; ingrese 1, 2 o 3: ";
+        cout << " [Error] Ingrese una prioridad valida (1, 2 o 3): ";
     }
-
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    cout << "Fecha (AAAA-MM-DD): ";
+    cout << "Fecha de envio (AAAA-MM-DD): ";
     getline(cin, p.fecha_envio);
 
-    GrafoRutas grafo;
-    string errorRed;
-    if (grafo.cargarDesdeArchivo("data/red_ciudades.txt", errorRed) &&
-        !grafo.obtenerCiudades().empty()) {
-        const vector<string>& ciudades = grafo.obtenerCiudades();
-        cout << "\n--- CIUDADES DISPONIBLES EN LA RED ---\n";
-        for (size_t i = 0; i < ciudades.size(); i++) {
-            cout << " " << (i + 1) << ". " << ciudades[i] << "\n";
-        }
-
-        int numOrigen = 0, numDestino = 0;
-        cout << "Seleccione numero de ciudad origen: ";
-        while (!(cin >> numOrigen) || numOrigen < 1 || numOrigen > static_cast<int>(ciudades.size())) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
-        }
-
-        cout << "Seleccione numero de ciudad destino: ";
-        while (!(cin >> numDestino) || numDestino < 1 || numDestino > static_cast<int>(ciudades.size())) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << " [Error] Elija un numero del 1 al " << ciudades.size() << ": ";
-        }
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-
-        p.ciudad_origen = ciudades[numOrigen - 1];
-        p.ciudad_destino = ciudades[numDestino - 1];
-
-        const auto ruta = grafo.dijkstra(p.ciudad_origen, p.ciudad_destino, GrafoRutas::Criterio::Costo);
-        if (!ruta.ciudades.empty()) {
-            cout << " -> Ruta optima (" << ruta.distanciaTotal << " km) | Costo estimado: L "
-                 << fixed << setprecision(2) << ruta.costoTotal << "\n";
+    if (seleccionarCiudadDeRed("Seleccione numero de ciudad origen: ", p.ciudad_origen) &&
+        seleccionarCiudadDeRed("Seleccione numero de ciudad destino: ", p.ciudad_destino)) {
+        GrafoRutas grafo;
+        string errorRed;
+        if (grafo.cargarDesdeArchivo("data/red_ciudades.txt", errorRed)) {
+            const auto ruta = grafo.dijkstra(p.ciudad_origen, p.ciudad_destino, GrafoRutas::Criterio::Costo);
+            if (!ruta.ciudades.empty()) {
+                cout << " -> Ruta optima (" << ruta.distanciaTotal << " km) | Costo estimado: L "
+                     << fixed << setprecision(2) << ruta.costoTotal << "\n";
+            }
         }
     } else {
         cout << "Ciudad origen: ";
@@ -790,23 +584,6 @@ void menuInsertarPaquete() {
     cout << "\n--- DATOS DEL DESTINATARIO (QUIEN RECIBE) ---\n";
     cout << "Nombre del destinatario: ";
     getline(cin, p.destinatario.nombre);
-<<<<<<< HEAD
-    cout << "Punto de entrega: ";
-    getline(cin, p.punto_entrega);
-
-    p.estado = REGISTRADO;
-
-    arbolPaquetes = insertar(arbolPaquetes, p);
-    if (!guardarInventarioEnArchivo()) {
-        arbolPaquetes = eliminar(arbolPaquetes, p.id_seguimiento);
-        cout << "No se pudo guardar el paquete; registro cancelado.\n";
-        return;
-    }
-
-    cout << "Paquete guardado en data/paquetes.csv.\n";
-}
-
-=======
     cout << "Numero de identidad del destinatario: ";
     getline(cin, p.destinatario.cedula);
     cout << "Telefono del destinatario: ";
@@ -815,6 +592,17 @@ void menuInsertarPaquete() {
     getline(cin, p.punto_entrega);
     p.destinatario.direccion = p.punto_entrega;
     p.destinatario.ciudad = p.ciudad_destino;
+
+    // Sincronizar remitente y destinatario con data/clientes.txt y TablaHash
+    vector<Cliente> clientes = cargarClientesDesdeArchivo("data/clientes.txt");
+    TablaHash tablaClientes;
+    for (const Cliente& c : clientes) {
+        tablaClientes.insertar(c);
+        if (!c.cedula.empty()) tablaClientes.insertarPorClave(c.cedula, c);
+        if (!c.telefono.empty()) tablaClientes.insertarPorClave(c.telefono, c);
+    }
+    registrarOVincularCliente(p.remitente, 'R', clientes, tablaClientes);
+    registrarOVincularCliente(p.destinatario, 'D', clientes, tablaClientes);
 
     Operador opElegido;
     if (seleccionarOperador(opElegido)) {
@@ -832,10 +620,8 @@ void menuInsertarPaquete() {
 }
 
 // Pide un id, muestra el paquete y permite asignarle o cambiarle operador
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
 void menuBuscarPaquete() {
     cargarPaquetesPrueba();
-
     string id;
     cout << "\n--- BUSCAR PAQUETE POR ID ---\n";
     cout << "Ingrese el ID de seguimiento: ";
@@ -872,47 +658,44 @@ void menuBuscarPaquete() {
     }
 }
 
+// Muestra los paquetes entregados en tabla y elimina el id elegido
 void menuEliminarPaquete() {
     cargarPaquetesPrueba();
-
     if (arbolPaquetes == nullptr) {
         cout << "No hay paquetes en el inventario.\n";
         return;
     }
 
     vector<Paquete> entregados = filtrarPorEstado(arbolPaquetes, ENTREGADO);
+    cout << "\n--- PAQUETES ENTREGADOS LISTOS PARA BAJA ---\n";
     if (entregados.empty()) {
-        cout << "No hay paquetes entregados para eliminar.\n";
+        cout << "No hay paquetes marcados como ENTREGADO para eliminar.\n";
         return;
     }
 
-    cout << "\n--- PAQUETES ENTREGADOS LISTOS PARA BAJA ---\n";
     imprimirEncabezadoTabla();
-    for (const Paquete& p : entregados) {
+    for (Paquete p : entregados) {
         imprimirFilaTabla(p);
     }
     imprimirPieTabla();
 
     string id;
-    cout << "Ingrese el ID del paquete a eliminar: ";
+    cout << "Ingrese el ID del paquete a eliminar del arbol: ";
     cin >> id;
 
     Nodo* encontrado = buscar(arbolPaquetes, id);
     if (encontrado == nullptr) {
-        cout << "No se encontró el paquete " << id << ".\n";
+        cout << "No se encontro el paquete " << id << ".\n";
         return;
     }
 
     if (encontrado->dato.estado != ENTREGADO) {
-        cout << "Solo se pueden eliminar paquetes entregados.\n";
+        cout << " [Error] Solo se pueden dar de baja paquetes entregados. Estado actual: "
+             << estadoToString(encontrado->dato.estado) << ".\n";
         return;
     }
 
     arbolPaquetes = eliminar(arbolPaquetes, id);
-<<<<<<< HEAD
-    if (!guardarInventarioEnArchivo()) {
-        cout << "Aviso: no se pudo actualizar data/paquetes.csv.\n";
-=======
     guardarInventarioEnArchivo();
     cout << "-> Paquete " << id << " eliminado del inventario y actualizado en " << RUTA_PAQUETES << ".\n";
 }
@@ -939,54 +722,27 @@ void menuReportesArbol() {
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << " [Error] Debe ingresar un numero valido.\n";
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
         return;
     }
 
-    cout << "Paquete eliminado y CSV actualizado.\n";
-}
-
-void menuReportesArbol() {
-    cargarPaquetesPrueba();
-
-    if (arbolPaquetes == nullptr) {
-        cout << "No hay paquetes en el inventario.\n";
-        return;
-    }
-
-    int opcion = 0;
-    cout << "\n--- REPORTES Y RECORRIDOS DEL ARBOL ---\n"
-         << "1. Recorrido Inorden\n"
-         << "2. Recorrido Preorden\n"
-         << "3. Recorrido Postorden\n"
-         << "4. Estadísticas del árbol\n"
-         << "Seleccione una opción: ";
-
-    if (!(cin >> opcion)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Debe ingresar un número válido.\n";
-        return;
-    }
-
-    if (opcion == 1) {
+    if (op == 1) {
+        cout << "\n=== RECORRIDO INORDEN ===\n";
         imprimirEncabezadoTabla();
         mostrarInorden(arbolPaquetes);
         imprimirPieTabla();
-    } else if (opcion == 2) {
+    } else if (op == 2) {
+        cout << "\n=== RECORRIDO PREORDEN ===\n";
         imprimirEncabezadoTabla();
         mostrarPreorden(arbolPaquetes);
         imprimirPieTabla();
-    } else if (opcion == 3) {
+    } else if (op == 3) {
+        cout << "\n=== RECORRIDO POSTORDEN ===\n";
         imprimirEncabezadoTabla();
         mostrarPostorden(arbolPaquetes);
         imprimirPieTabla();
-    } else if (opcion == 4) {
-        cout << "Total de paquetes: " << contarNodos(arbolPaquetes) << "\n";
+    } else if (op == 4) {
+        cout << "Total de paquetes (nodos): " << contarNodos(arbolPaquetes) << "\n";
         cout << "Nodos hoja: " << contarHojas(arbolPaquetes) << "\n";
-<<<<<<< HEAD
-        cout << "Altura del árbol: " << calcularAltura(arbolPaquetes) << "\n";
-=======
         cout << "Altura del arbol: " << calcularAltura(arbolPaquetes) << "\n";
     } else if (op == 5) {
         int est = 0;
@@ -1044,8 +800,7 @@ void menuReportesArbol() {
             }
             imprimirPieTabla();
         }
->>>>>>> be847529caa733177cf3a40df206007d8b35f5e7
     } else {
-        cout << "Opción inválida.\n";
+        cout << "Opcion invalida.\n";
     }
 }
