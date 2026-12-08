@@ -18,13 +18,15 @@ El plan de trabajo completo, la distribución de módulos, la matriz de dependen
 
 ---
 
-## 👥 Equipo y Distribución de Roles (5 Integrantes)
+## 👥 Equipo — GRUPO 7 (Desarrolladores)
 
-1. **Integrante 1 (Arquitectura, E/S & Login):** `Paquete.h`, `Login.h`, `main.cpp`, `data/*.csv`.
-2. **Integrante 2 (Módulo 1: Árboles - Inventario):** `ArbolInventario.h`, `ArbolInventario.cpp`.
-3. **Integrante 3 (Módulo 2: Grafos - Red y Rutas):** `GrafoRutas.h`, `GrafoRutas.cpp`, `data/red_ciudades.txt`.
-4. **Integrante 4 (Módulo 3: Historiales - Ordenación Masiva):** `Ordenamiento.h`, `Ordenamiento.cpp`.
-5. **Integrante 5 (Módulo 4: Clientes - Búsqueda & Hash):** `TablaHash.h`, `TablaHash.cpp`.
+| Integrante | Cuenta | Rol y Módulos |
+| :--- | :---: | :--- |
+| **Darwin Noe Ordonez Martinez** | `202210120262` | **Integrante 1 (Arquitectura, E/S & Login):** `Paquete.h`, `Login.h`, `Registro.h`, `Menu.h`, `main.cpp`, `data/usuarios.txt`, `data/paquetes.txt`. |
+| **Alejandro Roman Dominguez Alfaro** | `202610010190` | **Integrante 2 (Módulo 1: Árboles - Inventario):** `inventario.h`, `inventario.cpp`. |
+| **Diego Samuel Rodas Merlo** | `202610120287` | **Integrante 3 (Módulo 2: Grafos - Red y Rutas):** `GrafoRutas.h`, `GrafoRutas.cpp`, `data/red_ciudades.txt`. |
+| **Jose Alexander Romero Pineda** | `202610050067` | **Integrante 4 (Módulo 3: Historiales - Ordenación Masiva):** `Ordenamiento.h`, `Ordenamiento.cpp`, `data/paquetes_100/1000/10000.csv`. |
+| **Nuriz Alejandra Velasquez Padilla** | `202420020004` | **Integrante 5 (Módulo 4: Clientes - Búsqueda & Hash):** `TablaHash.h`, `TablaHash.cpp`, `data/clientes.txt`. |
 
 ---
 
